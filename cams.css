@@ -1,0 +1,31 @@
+.cam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;margin:0 auto 20px}
+.cam-card{position:relative;display:block;padding:0;border:0;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.15);cursor:pointer;
+  aspect-ratio:16/9;background:#2b3138;color:#fff;font:inherit;text-align:left}
+.cam-card img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0}
+.cam-card:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.cam-name,.cam-age{position:absolute;left:0;right:0;padding:6px 10px;font-size:.85rem;line-height:1.2}
+.cam-name{bottom:0;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.cam-age{top:0;text-align:right;font-size:.75rem;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.cam-card::after{content:"\25B6";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);
+  width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;
+  font-size:16px;padding-left:3px;box-sizing:border-box;opacity:0;transition:opacity .15s,transform .15s}
+.cam-card:hover::after,.cam-card:focus-visible::after{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.cam-card.cam-still::after{content:"\2922"}
+.cam-card.cam-stale img{filter:grayscale(1) brightness(.6)}
+.cam-card.cam-stale .cam-age{font-weight:600}
+.cam-none{display:grid;place-items:center;width:100%;height:100%;font-size:.85rem;opacity:.8}
+
+dialog.cam-dialog{margin:auto;width:min(96vw,1100px);max-width:none;padding:0;border:0;border-radius:8px;background:#111;color:#fff;overflow:hidden}
+dialog.cam-dialog::backdrop{background:rgba(0,0,0,.8)}
+.cam-bar{display:flex;align-items:center;gap:12px;padding:8px 12px;font-size:.95rem}
+.cam-bar strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cam-bar a{color:#9cc9ff}
+.cam-close{border:0;background:#333;color:#fff;font-size:1.1rem;width:36px;height:36px;border-radius:50%;cursor:pointer}
+.cam-close:hover{background:#555}
+.cam-frame{aspect-ratio:16/9;width:100%;border:0;display:block;background:#000;object-fit:contain}
+@media (prefers-reduced-motion:reduce){.cam-card::after{transition:none}}
+
+.cam-none{display:none}
+.cam-noimg .cam-none{display:grid}
+.cam-noimg img{display:none}
+.cam-error{padding:14px;border-radius:12px;background:#4a1f1f;color:#ffd7d7;font-size:.9rem;margin:0 auto 20px}
