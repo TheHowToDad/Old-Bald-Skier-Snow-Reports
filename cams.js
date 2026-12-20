@@ -53,12 +53,15 @@
     const d = document.createElement('dialog');
     d.className = 'cam-dialog';
     d.setAttribute('aria-label', 'Live camera');
-    d.innerHTML = `<div class="cam-bar">
-      <button class="cam-nav cam-prev" aria-label="Previous camera">&#8249;</button>
-      <button class="cam-nav cam-next" aria-label="Next camera">&#8250;</button>
-      <strong></strong><span class="cam-count"></span>
+    d.innerHTML = `<div class="cam-bar"><strong></strong><span class="cam-count"></span>
       <a target="_blank" rel="noopener">Open on YouTube</a>
-      <button class="cam-close" aria-label="Close">&times;</button></div><div class="cam-body"></div>`;
+      <button class="cam-close" aria-label="Close">&times;</button></div>
+      <div class="cam-stage">
+        <div class="cam-body"></div>
+        <div class="cam-edge cam-edge-l"><button class="cam-nav cam-prev" aria-label="Previous camera">&#8249;</button></div>
+        <div class="cam-edge cam-edge-r"><button class="cam-nav cam-next" aria-label="Next camera">&#8250;</button></div>
+      </div>
+      <div class="cam-dots" aria-hidden="true"></div>`;
     document.body.appendChild(d);
     const close = () => { d.close(); };
     d.querySelector('.cam-close').onclick = close;
@@ -70,19 +73,25 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); nav(d, -1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); nav(d, 1); }
     });
-    let x0 = null;                                                                 // swipe left/right on still images
-    const body = d.querySelector('.cam-body');
-    body.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-    body.addEventListener('touchend', e => {
-      if (x0 === null) return;
-      const dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 50) nav(d, dx < 0 ? 1 : -1);
-    }, { passive: true });
+    // Swipe left/right. Works on still images and on the transparent side zones over a video
+    // (a YouTube frame swallows touches itself, so the centre of a video can't be swiped).
+    const swipe = el => {
+      let x0 = null, y0 = null;
+      el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      el.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) nav(d, dx < 0 ? 1 : -1);
+      }, { passive: true });
+    };
+    swipe(d.querySelector('.cam-body'));
+    d.querySelectorAll('.cam-edge').forEach(swipe);
     return d;
   }
 
   function nav(dialog, delta) {
     const cam = dialog._cam; if (!cam) return;
+    dialog._dir = delta;
     const list = cfg.resorts[cam.resortKey].cams;
     open(list[(cam.idx + delta + list.length) % list.length], dialog);
   }
@@ -93,8 +102,12 @@
     dialog._cam = cam;
     const total = cfg.resorts[cam.resortKey].cams.length;
     dialog.querySelector('.cam-count').textContent = total > 1 ? `${cam.idx + 1} / ${total}` : '';
-    dialog.querySelectorAll('.cam-nav').forEach(b => { b.hidden = total < 2; });
+    dialog.querySelectorAll('.cam-edge').forEach(el => { el.hidden = total < 2; });
+    dialog.querySelector('.cam-dots').innerHTML = total > 1
+      ? Array.from({ length: total }, (_, i) => `<span class="${i === cam.idx ? 'on' : ''}"></span>`).join('') : '';
     link.onclick = null; link.target = '_blank'; link.rel = 'noopener';
+    body.classList.remove('slide-l', 'slide-r');
+    if (dialog._dir) { void body.offsetWidth; body.classList.add(dialog._dir > 0 ? 'slide-r' : 'slide-l'); dialog._dir = 0; }
     if (cam.yt) {
       link.href = `https://www.youtube.com/watch?v=${cam.yt}`; link.textContent = 'Open on YouTube'; link.hidden = false;
       body.innerHTML = `<iframe class="cam-frame" title="${esc(cam.name)} live stream"
