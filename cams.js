@@ -66,16 +66,35 @@
   function open(cam, dialog) {
     const body = dialog.querySelector('.cam-body'), link = dialog.querySelector('.cam-bar a');
     dialog.querySelector('strong').textContent = cam.name;
+    link.onclick = null; link.target = '_blank'; link.rel = 'noopener';
     if (cam.yt) {
       link.href = `https://www.youtube.com/watch?v=${cam.yt}`; link.textContent = 'Open on YouTube'; link.hidden = false;
       body.innerHTML = `<iframe class="cam-frame" title="${esc(cam.name)} live stream"
         src="https://www.youtube.com/embed/${cam.yt}?autoplay=1&mute=1&rel=0&playsinline=1"
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
         referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      dialog.showModal();
+      return;
+    }
+    body.innerHTML = `<img class="cam-frame" alt="${esc(cam.name)}" src="${esc(cam.still)}?t=${Date.now()}">`;
+    const img = body.querySelector('img');
+    if (cam.timelapse) {                                   // link switches the same pop-out between still and timelapse
+      const label = cam.timelapseText || 'Watch timelapse';
+      let playing = false;
+      link.removeAttribute('target'); link.href = '#'; link.textContent = label; link.hidden = false;
+      link.onclick = e => {
+        e.preventDefault();
+        playing = !playing;
+        img.onerror = playing ? () => {
+          playing = false; img.src = `${cam.still}?t=${Date.now()}`; link.textContent = 'Timelapse not ready yet - try again later';
+        } : null;
+        img.src = playing ? `${cam.timelapse}?t=${Math.floor(Date.now() / 300000)}` : `${cam.still}?t=${Date.now()}`;
+        link.textContent = playing ? 'Show current image' : label;
+      };
+    } else if (cam.link) {
+      link.href = cam.link; link.textContent = cam.linkText || 'Open live view'; link.hidden = false;
     } else {
-      if (cam.link) { link.href = cam.link; link.textContent = cam.linkText || 'Open live view'; link.hidden = false; }
-      else link.hidden = true;
-      body.innerHTML = `<img class="cam-frame" alt="${esc(cam.name)}" src="${esc(cam.still)}?t=${Date.now()}">`;
+      link.hidden = true;
     }
     dialog.showModal();
   }
