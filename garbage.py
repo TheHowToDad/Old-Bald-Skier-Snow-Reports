@@ -56,8 +56,9 @@ try:
 
     resp = requests.get(urls[0], timeout=30)
     ctype = resp.headers.get("content-type", "")
-    if resp.status_code != 200 or "image" not in ctype or len(resp.content) < 5000:
-        sys.exit(f"::error::Bad image download: HTTP {resp.status_code}, {ctype}, {len(resp.content)} bytes")
+    # Amazon S3 labels the file "binary/octet-stream", so check the file itself: JPEGs start with FF D8 FF
+    if resp.status_code != 200 or not resp.content.startswith(b"\xff\xd8\xff") or len(resp.content) < 5000:
+        sys.exit(f"::error::Bad image download: HTTP {resp.status_code}, {ctype}, {len(resp.content)} bytes, starts {resp.content[:4]!r}")
 
     old = open("current.jpg", "rb").read() if os.path.exists("current.jpg") else b""
     if resp.content == old:
