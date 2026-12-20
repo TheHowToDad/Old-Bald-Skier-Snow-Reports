@@ -105,8 +105,8 @@
       resort.cams.forEach(c => byId[c.id] = c);
       host.innerHTML = `<div class="cam-grid">${resort.cams.map(cardHTML).join('')}</div>`;
       resort.cams.filter(c => c.still && c.hideOriginal).forEach(c => {   // hide the page's own copy of the same image so it isn't shown twice
-        const name = c.still.split('?')[0];
-        [...document.querySelectorAll('img')].filter(i => !host.contains(i) && (i.getAttribute('src') || '').split('?')[0].endsWith(name))
+        const target = new URL(c.still, location.href);      // exact same file only, not just the same file name
+        [...document.querySelectorAll('img')].filter(i => { try { const u = new URL(i.getAttribute('src'), location.href); return !host.contains(i) && u.origin === target.origin && u.pathname === target.pathname; } catch (e) { return false; } })
           .forEach(i => { (i.closest('.image-container') || i.closest('a') || i).style.display = 'none'; });
       });
       host.querySelectorAll('.cam-card:not(.cam-still) img').forEach(i => {
