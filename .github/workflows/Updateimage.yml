@@ -2,39 +2,55 @@ name: Update Vosker Image
 
 on:
   schedule:
-  - cron: '0 * * * *'
-  - cron: '30 * * * *'
-  - cron: '45 * * * *'
-  - cron: '*/15 * * * *'  # Runs every hour
-  workflow_dispatch:  # Allows manual execution from GitHub Actions UI
+    - cron: '*/15 * * * *'   # every 15 minutes
+  workflow_dispatch:         # manual run from the Actions tab
+
+concurrency:
+  group: vosker-image
+  cancel-in-progress: false
 
 jobs:
   update-image:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      contents: write  # ✅ REQUIRED to push changes to the repo
+      contents: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install selenium requests webdriver-manager
+        run: pip install selenium requests
 
       - name: Run script
+        env:
+          VOSKER_EMAIL: ${{ secrets.VOSKER_EMAIL }}
+          VOSKER_PASSWORD: ${{ secrets.VOSKER_PASSWORD }}
         run: python garbage.py
+
+      - name: Save screenshot if it failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vosker-debug
+          path: debug.png
+          if-no-files-found: ignore
 
       - name: Commit and push changes
         run: |
-          git config --global user.name "GitHub Actions"
-          git config --global user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
           git add current.jpg
-          git commit -m "Updated Vosker image" || echo "No changes to commit"
-          git push origin main
+          if git diff --cached --quiet; then echo "No changes to commit"; exit 0; fi
+          git commit -m "Updated Vosker image"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin main && exit 0
+            sleep 5
+          done
+          exit 1
