@@ -39,6 +39,8 @@ jobs:
           chromedriver --version
 
       - name: Run Python script
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scrapertest.py
 
       - name: Commit and push changes
