@@ -26,8 +26,8 @@ window.CAMS_CONFIG = {
           "name": "Easter Chair",
           "still": "current.jpg",
           "hideOriginal": true,
-          "link": "https://webapp.vosker.com",
-          "linkText": "Open Easter Chair live view"
+          "timelapse": "https://raw.githubusercontent.com/thehowtodad/Old-Bald-Skier-Snow-Reports/vosker-timelapse/timelapse.gif",
+          "timelapseText": "Watch timelapse (last 48 images)"
         }
       ]
     },
