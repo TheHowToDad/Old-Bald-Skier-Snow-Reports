@@ -1,0 +1,110 @@
+// Single source of truth: used by the page (cams.js) and the snapshot job (scripts/capture.py)
+window.CAMS_CONFIG = {
+  "snapshotBase": "https://raw.githubusercontent.com/thehowtodad/Old-Bald-Skier-Snow-Reports/cam-snapshots/",
+  "staleAfterMinutes": 180,
+  "resorts": {
+    "kimberley": {
+      "match": "kimberley",
+      "cams": [
+        {
+          "id": "kim-base",
+          "name": "Base Area",
+          "yt": "RD3_u1nw0Uw"
+        },
+        {
+          "id": "kim-caper",
+          "name": "Caper & Vimy Ridge",
+          "yt": "Cd_JiApY9y8"
+        },
+        {
+          "id": "kim-quad",
+          "name": "Quad Top",
+          "yt": "RBGs7fi1z6U"
+        },
+        {
+          "id": "kim-easter",
+          "name": "Easter Chair",
+          "still": "current.jpg",
+          "hideOriginal": true,
+          "link": "https://webapp.vosker.com",
+          "linkText": "Open Easter Chair live view"
+        }
+      ]
+    },
+    "fernie": {
+      "match": "fernie",
+      "cams": [
+        {
+          "id": "fer-griz",
+          "name": "Griz Cam",
+          "yt": "MGKJlITiEZA"
+        },
+        {
+          "id": "fer-cedar",
+          "name": "Cedar Bowl",
+          "yt": "XOeG7cqi_GU"
+        },
+        {
+          "id": "fer-lizard",
+          "name": "Lizard Cam",
+          "yt": "KAMmoKIweUM"
+        },
+        {
+          "id": "fer-white",
+          "name": "White Pass Chair",
+          "yt": "rz6_8QU5iBA"
+        },
+        {
+          "id": "fer-run",
+          "name": "Lizard Run",
+          "yt": "0ADwbNaaQIA"
+        },
+        {
+          "id": "fer-bears",
+          "name": "Bears Den",
+          "still": "https://secure.skircr.com/cams/fecam7/image.jpg"
+        }
+      ]
+    },
+    "kickinghorse": {
+      "match": "kicking\\s*horse",
+      "cams": [
+        {
+          "id": "kh-eagle",
+          "name": "Eagle's Eye",
+          "yt": "C7Bm_epjjt4"
+        },
+        {
+          "id": "kh-term",
+          "name": "Terminator",
+          "yt": "2ZWI1DWqEX0"
+        },
+        {
+          "id": "kh-stair",
+          "name": "Stairway",
+          "yt": "A9UetwV_dRA"
+        },
+        {
+          "id": "kh-crystal",
+          "name": "Crystal Bowl",
+          "yt": "edZs_NXeNa8"
+        },
+        {
+          "id": "kh-plot",
+          "name": "Snow Plot",
+          "yt": "ZNJwFLax4A4"
+        },
+        {
+          "id": "kh-base",
+          "name": "Base Plaza",
+          "yt": "YcoNf8ZF9aY"
+        },
+        {
+          "id": "kh-cat",
+          "name": "Catamount",
+          "yt": "fOENzc3vkfc"
+        }
+      ]
+    }
+  }
+};
