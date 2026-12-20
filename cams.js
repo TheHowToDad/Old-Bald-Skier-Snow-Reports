@@ -53,19 +53,47 @@
     const d = document.createElement('dialog');
     d.className = 'cam-dialog';
     d.setAttribute('aria-label', 'Live camera');
-    d.innerHTML = `<div class="cam-bar"><strong></strong><a target="_blank" rel="noopener">Open on YouTube</a>
+    d.innerHTML = `<div class="cam-bar">
+      <button class="cam-nav cam-prev" aria-label="Previous camera">&#8249;</button>
+      <button class="cam-nav cam-next" aria-label="Next camera">&#8250;</button>
+      <strong></strong><span class="cam-count"></span>
+      <a target="_blank" rel="noopener">Open on YouTube</a>
       <button class="cam-close" aria-label="Close">&times;</button></div><div class="cam-body"></div>`;
     document.body.appendChild(d);
     const close = () => { d.close(); };
     d.querySelector('.cam-close').onclick = close;
+    d.querySelector('.cam-prev').onclick = () => nav(d, -1);
+    d.querySelector('.cam-next').onclick = () => nav(d, 1);
     d.addEventListener('click', e => { if (e.target === d) close(); });          // click on backdrop
     d.addEventListener('close', () => { d.querySelector('.cam-body').innerHTML = ''; }); // stops playback
+    d.addEventListener('keydown', e => {                                          // arrow keys step through cameras
+      if (e.key === 'ArrowLeft') { e.preventDefault(); nav(d, -1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); nav(d, 1); }
+    });
+    let x0 = null;                                                                 // swipe left/right on still images
+    const body = d.querySelector('.cam-body');
+    body.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    body.addEventListener('touchend', e => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) nav(d, dx < 0 ? 1 : -1);
+    }, { passive: true });
     return d;
+  }
+
+  function nav(dialog, delta) {
+    const cam = dialog._cam; if (!cam) return;
+    const list = cfg.resorts[cam.resortKey].cams;
+    open(list[(cam.idx + delta + list.length) % list.length], dialog);
   }
 
   function open(cam, dialog) {
     const body = dialog.querySelector('.cam-body'), link = dialog.querySelector('.cam-bar a');
     dialog.querySelector('strong').textContent = cam.name;
+    dialog._cam = cam;
+    const total = cfg.resorts[cam.resortKey].cams.length;
+    dialog.querySelector('.cam-count').textContent = total > 1 ? `${cam.idx + 1} / ${total}` : '';
+    dialog.querySelectorAll('.cam-nav').forEach(b => { b.hidden = total < 2; });
     link.onclick = null; link.target = '_blank'; link.rel = 'noopener';
     if (cam.yt) {
       link.href = `https://www.youtube.com/watch?v=${cam.yt}`; link.textContent = 'Open on YouTube'; link.hidden = false;
@@ -73,7 +101,7 @@
         src="https://www.youtube.com/embed/${cam.yt}?autoplay=1&mute=1&rel=0&playsinline=1"
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
         referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
       return;
     }
     body.innerHTML = `<img class="cam-frame" alt="${esc(cam.name)}" src="${esc(cam.still)}?t=${Date.now()}">`;
@@ -96,7 +124,7 @@
     } else {
       link.hidden = true;
     }
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
   }
 
   function findHost(key, resort) {
@@ -121,7 +149,7 @@
     for (const [key, resort] of Object.entries(cfg.resorts)) {
       const host = findHost(key, resort);
       if (!host) { console.warn('cams.js: no place found for', key); continue; }
-      resort.cams.forEach(c => byId[c.id] = c);
+      resort.cams.forEach((c, i) => { c.resortKey = key; c.idx = i; byId[c.id] = c; });
       host.innerHTML = `<div class="cam-grid">${resort.cams.map(cardHTML).join('')}</div>`;
       resort.cams.filter(c => c.still && c.hideOriginal).forEach(c => {   // hide the page's own copy of the same image so it isn't shown twice
         const target = new URL(c.still, location.href);      // exact same file only, not just the same file name
