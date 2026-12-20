@@ -152,7 +152,11 @@ revelstoke_snow_report = get_revelstoke_snow_report()
 
 # Generate the HTML file with updated dark mode styles, blue accents, and improved visuals
 with open('index.html', 'w') as html_file:
-    html_file.write('<html><head><style>\n')
+    html_file.write('<html><head>\n')
+    html_file.write('<link rel="stylesheet" href="cams.css">\n')
+    html_file.write('<script src="cams-config.js" defer></script>\n')
+    html_file.write('<script src="cams.js" defer></script>\n')
+    html_file.write('<style>\n')
 
     # Dark mode styles with modern touches
     html_file.write('body { font-family: "Segoe UI", sans-serif; background-color: #121212; color: #E0E0E0; margin: 0; padding: 0; line-height: 1.6; }\n')
