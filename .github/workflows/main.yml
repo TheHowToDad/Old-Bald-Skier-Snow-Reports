@@ -4,10 +4,14 @@ on:
   push:
   workflow_dispatch:  # Allows manual execution
   schedule:
-    - cron: '*/15 * * * *'  # This runs the workflow once every hour on the hour
+    - cron: '*/15 * * * *'  # every 15 minutes
 
 permissions:
   contents: write  # Grants permission to push changes
+
+concurrency:
+  group: scraper
+  cancel-in-progress: false
 
 jobs:
   run-python:
@@ -27,16 +31,6 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-          
-      - name: Install Chrome and ChromeDriver
-        run: |
-          sudo apt update
-          sudo apt install -y google-chrome-stable
-          CHROMEDRIVER_VERSION=$(curl -sS chromedriver.storage.googleapis.com/LATEST_RELEASE)
-          wget -N https://chromedriver.storage.googleapis.com/$CHROMEDRIVER_VERSION/chromedriver_linux64.zip
-          unzip chromedriver_linux64.zip
-          sudo mv chromedriver /usr/local/bin/
-          chromedriver --version
 
       - name: Run Python script
         env:
@@ -49,5 +43,25 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions@github.com"
-          git add index.html
-          git diff --cached --quiet || (git commit -m "Auto-update index.html" && git push https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git HEAD:main)
+          URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
+          git add index.html snow_history.json
+          if git diff --cached --quiet; then echo "No changes to commit"; exit 0; fi
+          git commit -m "Auto-update index.html"
+          for i in 1 2 3; do
+            git pull --rebase "$URL" main && git push "$URL" HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: Publish heartbeat (time of the last successful check, shown on the page)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/status && cd /tmp/status
+          printf '{"checked":"%s"}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > status.json
+          git init -q -b site-status
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions@github.com"
+          git add status.json
+          git commit -q -m "Checked $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" site-status
