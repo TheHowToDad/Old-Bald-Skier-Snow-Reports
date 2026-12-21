@@ -12,6 +12,31 @@ import re
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
+# The resort pages fill in their snow figures a moment AFTER the page loads, so wait for the
+# numbers themselves (not just the page) before reading them.
+SNOW_IDS = ["snowReportNewSnowFallOvernight", "snowReportNewSnowFall24", "snowReportNewSnowFall48",
+            "snowReportNewSnowFall7days", "snowReportNewSnowFallPack", "snowReportNewSnowFallYTD"]
+
+
+def wait_for_numbers(driver, seconds=45):
+    def ready(d):
+        for element_id in SNOW_IDS:
+            found = d.find_elements(By.ID, element_id)
+            if not found or not re.search(r'\d', found[0].get_attribute('textContent') or ''):
+                return False
+        return True
+    WebDriverWait(driver, seconds).until(ready)
+
+
+def with_retries(fetch, name, attempts=3):
+    for attempt in range(1, attempts + 1):
+        report = fetch()
+        if report:
+            return report
+        print(f"{name}: attempt {attempt} of {attempts} did not work")
+    return None
+
+
 # Function to get Kimberley snow report
 def get_kimberley_snow_report():
     options = Options()
@@ -22,10 +47,8 @@ def get_kimberley_snow_report():
     try:
         driver.get("https://skikimberley.com/conditions/snow-report/")
 
-        # Wait for the key elements to load
-        WebDriverWait(driver, 20).until(
-            EC.presence_of_element_located((By.ID, "snowReportNewSnow24"))
-        )
+        # Wait until the snow figures have actually appeared
+        wait_for_numbers(driver)
 
         # Parse the page source
         soup = BeautifulSoup(driver.page_source, "html.parser")
@@ -58,10 +81,8 @@ def get_kicking_horse_snow_report():
     try:
         driver.get("https://kickinghorseresort.com/conditions/snow-report/")
 
-        # Wait for the page to load
-        WebDriverWait(driver, 20).until(
-            EC.presence_of_element_located((By.CLASS_NAME, "rcr-snow-subheader"))
-        )
+        # Wait until the snow figures have actually appeared
+        wait_for_numbers(driver)
 
         soup = BeautifulSoup(driver.page_source, "html.parser")
         snow_report = {
@@ -91,10 +112,8 @@ def get_fernie_snow_report():
     try:
         driver.get("https://skifernie.com/conditions/snow-report/")
 
-        # Wait for the key elements to load
-        WebDriverWait(driver, 20).until(
-            EC.presence_of_element_located((By.ID, "snowReportNewSnow24"))
-        )
+        # Wait until the snow figures have actually appeared
+        wait_for_numbers(driver)
 
         # Parse the page source
         soup = BeautifulSoup(driver.page_source, "html.parser")
@@ -148,10 +167,10 @@ with open('scraped_data.json', 'r') as json_file:
     data = json.load(json_file)
 
 # Fetch snow reports
-kimberley_snow_report = get_kimberley_snow_report()
-kicking_horse_snow_report = get_kicking_horse_snow_report()
-fernie_snow_report = get_fernie_snow_report()
-revelstoke_snow_report = get_revelstoke_snow_report()
+kimberley_snow_report = with_retries(get_kimberley_snow_report, 'Kimberley')
+kicking_horse_snow_report = with_retries(get_kicking_horse_snow_report, 'Kicking Horse')
+fernie_snow_report = with_retries(get_fernie_snow_report, 'Fernie')
+revelstoke_snow_report = with_retries(get_revelstoke_snow_report, 'Revelstoke')
 
 # ---------------------------------------------------------------------------
 # Season history: remember each day's numbers so the page can draw season charts.
@@ -217,6 +236,56 @@ update_history({
     'Revelstoke': revelstoke_snow_report,
     'Kicking Horse': kicking_horse_snow_report,
 })
+
+# ---------------------------------------------------------------------------
+# If a resort's site could not be read, keep showing its last good numbers (clearly labelled)
+# instead of dropping its table. Only fresh readings go into the season history above.
+# ---------------------------------------------------------------------------
+LAST_GOOD_FILE = 'last_good_reports.json'
+stale_since = {}
+
+
+def apply_last_good(reports):
+    try:
+        try:
+            with open(LAST_GOOD_FILE) as f:
+                saved = json.load(f)
+        except (FileNotFoundError, ValueError):
+            saved = {}
+        before = json.dumps(saved)
+        now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        for name, report in list(reports.items()):
+            if report:
+                if saved.get(name, {}).get('report') != report:
+                    saved[name] = {'report': report, 'time': now}     # time of the last CHANGE in the numbers
+                continue
+            if name in saved:
+                reports[name] = saved[name]['report']
+                stale_since[name] = saved[name]['time']
+                print(f"{name}: using last known numbers from {saved[name]['time']}")
+        if json.dumps(saved) != before:
+            with open(LAST_GOOD_FILE, 'w') as f:
+                json.dump(saved, f, indent=1)      # keep the column order the page uses
+    except Exception as e:
+        print(f'Warning: last-known-good handling failed: {e}')
+    return reports
+
+
+def nice_time(iso):
+    moment = datetime.fromisoformat(iso.replace('Z', '+00:00')).astimezone(HISTORY_TZ)
+    return moment.strftime('%b %-d, %-I:%M %p')
+
+
+_reports = apply_last_good({
+    'Kimberley': kimberley_snow_report,
+    'Fernie': fernie_snow_report,
+    'Revelstoke': revelstoke_snow_report,
+    'Kicking Horse': kicking_horse_snow_report,
+})
+kimberley_snow_report = _reports['Kimberley']
+fernie_snow_report = _reports['Fernie']
+revelstoke_snow_report = _reports['Revelstoke']
+kicking_horse_snow_report = _reports['Kicking Horse']
 
 # Generate the HTML file with updated dark mode styles, blue accents, and improved visuals
 with open('index.html', 'w') as html_file:
@@ -319,6 +388,8 @@ with open('index.html', 'w') as html_file:
                         html_file.write(f'<td>{label}</td>\n')
                     html_file.write('</tr>\n')
                     html_file.write('</table>\n')
+                    if resort_name in stale_since:
+                        html_file.write(f'<p style="text-align:center;color:#ffb400;font-size:.9em;margin:0">Could not reach {resort_name}&rsquo;s site on the latest check. These are the last numbers received ({nice_time(stale_since[resort_name])}).</p>\n')
 
                 # Snow forecast link and Weather link for Kimberley
                 resort_name_hyphenated = resort_name.replace(" ", "-")
@@ -366,11 +437,6 @@ with open('index.html', 'w') as html_file:
     ''')
 
         html_file.write('</div>\n')  # Close section div
-
-print("done")
-
-
-
 
 print("done")
 
