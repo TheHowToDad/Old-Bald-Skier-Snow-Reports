@@ -8,6 +8,9 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.firefox import GeckoDriverManager
 import requests
+import re
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 # Function to get Kimberley snow report
 def get_kimberley_snow_report():
@@ -150,12 +153,81 @@ kicking_horse_snow_report = get_kicking_horse_snow_report()
 fernie_snow_report = get_fernie_snow_report()
 revelstoke_snow_report = get_revelstoke_snow_report()
 
+# ---------------------------------------------------------------------------
+# Season history: remember each day's numbers so the page can draw season charts.
+# Written to snow_history.json. A problem here never stops the page being built.
+# ---------------------------------------------------------------------------
+HISTORY_FILE = 'snow_history.json'
+HISTORY_TZ = ZoneInfo('America/Edmonton')   # Mountain time, so each day rolls over at local midnight
+FIELD_ALIASES = {                           # each resort words its labels a little differently
+    'overnight': ('overnight', 'new_snow'),
+    'snow24': ('last_24_hours', '24_hours'),
+    'snow48': ('last_48_hours', '48_hours'),
+    'snow7': ('last_7_days', '7_days'),
+    'base': ('base', 'base_depth'),
+    'season': ('season_total',),
+}
+KEEP_BIGGEST = ('overnight', 'snow24')      # for these the day's biggest reading is kept; the rest keep the latest
+
+
+def to_number(value):
+    match = re.search(r'-?\d+(?:\.\d+)?', str(value).replace(',', ''))
+    if not match:
+        return None
+    number = float(match.group())
+    return int(number) if number == int(number) else number
+
+
+def update_history(reports):
+    try:
+        try:
+            with open(HISTORY_FILE) as f:
+                history = json.load(f)
+        except (FileNotFoundError, ValueError):
+            history = {}
+        resorts = history.setdefault('resorts', {})
+        today = datetime.now(HISTORY_TZ).strftime('%Y-%m-%d')
+        for name, report in reports.items():
+            if not report:
+                continue
+            readings = {}
+            for field, aliases in FIELD_ALIASES.items():
+                for alias in aliases:
+                    if alias in report:
+                        number = to_number(report[alias])
+                        if number is not None:
+                            readings[field] = number
+                        break
+            if not readings:
+                continue
+            day = resorts.setdefault(name, {}).setdefault(today, {})
+            for field, number in readings.items():
+                if field in KEEP_BIGGEST and field in day:
+                    number = max(day[field], number)
+                day[field] = number
+        with open(HISTORY_FILE, 'w') as f:
+            json.dump(history, f, separators=(',', ':'), sort_keys=True)
+    except Exception as e:
+        print(f'Warning: could not update {HISTORY_FILE}: {e}')
+
+
+update_history({
+    'Kimberley': kimberley_snow_report,
+    'Fernie': fernie_snow_report,
+    'Revelstoke': revelstoke_snow_report,
+    'Kicking Horse': kicking_horse_snow_report,
+})
+
 # Generate the HTML file with updated dark mode styles, blue accents, and improved visuals
 with open('index.html', 'w') as html_file:
-    html_file.write('<html><head>\n')
+    html_file.write('<!DOCTYPE html>\n<html lang="en"><head>\n')
+    html_file.write('<meta charset="utf-8">\n')
+    html_file.write('<meta name="viewport" content="width=device-width, initial-scale=1">\n')
+    html_file.write('<title>Old Bald Skier Snow Reports</title>\n')
     html_file.write('<link rel="stylesheet" href="cams.css">\n')
     html_file.write('<script src="cams-config.js" defer></script>\n')
     html_file.write('<script src="cams.js" defer></script>\n')
+    html_file.write('<script src="extras.js" defer></script>\n')
     html_file.write('<style>\n')
 
     # Dark mode styles with modern touches
@@ -195,7 +267,7 @@ with open('index.html', 'w') as html_file:
     # Added padding to each resort section with a slightly lighter background color
     html_file.write('.section { padding: 20px; background-color: #333; margin-bottom: 20px; border-radius: 10px; }\n')
 
-    html_file.write('</style></head><body>\n')
+    html_file.write('</style>\n<link rel="stylesheet" href="extras.css">\n</head><body>\n')
 
     html_file.write('<div class="container">\n')
 
@@ -294,6 +366,11 @@ with open('index.html', 'w') as html_file:
     ''')
 
         html_file.write('</div>\n')  # Close section div
+
+print("done")
+
+
+
 
 print("done")
 
