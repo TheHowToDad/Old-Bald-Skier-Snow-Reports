@@ -1,0 +1,69 @@
+html{scroll-behavior:smooth}
+.section{scroll-margin-top:12px}
+
+/* header */
+.site-head{text-align:center;padding:6px 0 18px}
+.site-head h1{margin:0;font-size:2.3em;letter-spacing:1px;color:#fff;line-height:1.2}
+.site-tagline{margin:4px 0 0;color:#9aa4ad}
+.site-date{margin:10px 0 0;font-weight:600;color:#E0E0E0}
+.site-status{display:inline-block;margin:8px 0 0;padding:4px 12px;border-radius:999px;font-size:.85rem;background:#1f3a2a;color:#b9f0cd}
+.site-status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#4cd37d;margin-right:8px}
+.site-status.stale{background:#4a3b00;color:#ffe9a6}
+.site-status.stale::before{background:#ffb400}
+
+/* snow at a glance */
+.glance{background:#333;border-radius:10px;padding:18px 20px;margin-bottom:20px}
+.glance-title{font-size:1.25rem;font-weight:700;color:#1E90FF;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+.glance-title small{font-weight:400;color:#9aa4ad;text-transform:none;letter-spacing:0}
+.glance-scroll{overflow-x:auto}
+.glance-table{width:100%;border-collapse:collapse;min-width:420px}
+.glance-table th,.glance-table td{padding:9px 8px;text-align:center;white-space:nowrap}
+.glance-table thead th{font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;color:#9aa4ad;border-bottom:1px solid #555}
+.glance-table tbody th{text-align:left;font-weight:600}
+.glance-table tbody tr:nth-child(even){background:rgba(255,255,255,.04)}
+.glance-table td{font-size:1.05rem}
+.glance-table td.best{color:#fff;font-weight:700;background:rgba(30,144,255,.35);border-radius:6px}
+.glance-table td.na{text-align:left;color:#8b949e;font-size:.9rem}
+.glance-note{margin:12px 0 0;color:#cfd6dc}
+
+/* phone-friendly stat tiles replace the wide table on small screens */
+.stats{display:none}
+.stat{background:#2C2C2C;border-radius:10px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:1.7rem;line-height:1.2}
+.stat b sup{font-size:.45em;margin-left:2px;font-weight:600}
+.stat span{display:block;font-size:.75rem;color:#9aa4ad}
+
+/* season chart */
+button.chart-btn{border:0;cursor:pointer;font:inherit;font-weight:bold;line-height:inherit}
+.chart-panel{background:#2C2C2C;border-radius:10px;padding:14px 16px;margin:16px 0}
+.chart-panel[hidden]{display:none}
+.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:8px}
+.chart-tabs{display:inline-flex;background:#1f1f1f;border-radius:8px;padding:3px}
+.chart-tabs button{border:0;background:transparent;color:#cfd6dc;font:inherit;font-size:.9rem;padding:6px 14px;border-radius:6px;cursor:pointer}
+.chart-tabs button[aria-selected="true"]{background:#1E90FF;color:#fff;font-weight:600}
+.chart-sum{font-size:.85rem;color:#9aa4ad}
+.chart-svg svg{width:100%;height:auto;display:block;touch-action:pan-y;max-width:100%}
+.chart-svg .grid{stroke:#4a4a4a;stroke-width:1}
+.chart-svg .ylab,.chart-svg .xlab{fill:#9aa4ad;font-size:11px}
+.chart-svg .bar{fill:#1E90FF}
+.chart-svg .bar.sel{fill:#7fd0ff}
+.chart-svg .hit{fill:transparent;cursor:pointer}
+.chart-caption{min-height:1.5em;margin-top:6px;font-weight:600;color:#fff}
+.chart-note{margin:6px 0 0;font-size:.8rem;color:#8b949e}
+
+/* phones */
+@media (max-width:700px){
+  .container{width:100%;max-width:100%;box-sizing:border-box;padding:12px}
+  .site-head h1{font-size:1.6em}
+  .section{padding:14px}
+  h2{font-size:2em;margin:8px 0;letter-spacing:1px}
+  .snow-report-table{display:none}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+  p > span[style*="flex"]{flex-wrap:wrap;gap:8px}
+  .snow-forecast-link{padding:10px 16px;margin-top:8px}
+  .glance{padding:14px 12px}
+  .glance-table{min-width:0}
+  .glance-table .hide-sm{display:none}
+  .glance-table th,.glance-table td{padding:8px 4px}
+  .chart-panel{padding:12px 10px}
+}

@@ -1,5 +1,13 @@
-// Single source of truth: used by the page (cams.js) and the snapshot job (scripts/capture.py)
+// Single source of truth: used by the page (cams.js, extras.js) and the snapshot job (scripts/capture.py)
 window.CAMS_CONFIG = {
+  "site": {
+    "title": "Old Bald Skier Snow Reports",
+    "tagline": "Snow reports and live cams for the Kootenays",
+    "timeZone": "America/Edmonton",
+    "historyUrl": "snow_history.json",
+    "statusUrl": "https://raw.githubusercontent.com/thehowtodad/Old-Bald-Skier-Snow-Reports/site-status/status.json",
+    "staleMinutes": 120
+  },
   "snapshotBase": "https://raw.githubusercontent.com/thehowtodad/Old-Bald-Skier-Snow-Reports/cam-snapshots/",
   "staleAfterMinutes": 180,
   "resorts": {
@@ -66,6 +74,16 @@ window.CAMS_CONFIG = {
         }
       ]
     },
+    "revelstoke": {
+      "match": "revelstoke",
+      "cams": [
+        {
+          "id": "rev-gnorm",
+          "name": "Revelstoke Mountain",
+          "still": "https://www.revelstokemountainresort.com/uploads/gnorm/gnorm-small.jpg"
+        }
+      ]
+    },
     "kickinghorse": {
       "match": "kicking\\s*horse",
       "cams": [
@@ -103,6 +121,36 @@ window.CAMS_CONFIG = {
           "id": "kh-cat",
           "name": "Catamount",
           "yt": "fOENzc3vkfc"
+        }
+      ]
+    },
+    "whitewater": {
+      "match": "whitewater",
+      "cams": [
+        {
+          "id": "ww-lodge",
+          "name": "Lodge",
+          "still": "https://webcams.skiwhitewater.com/webcams/lodge/current.jpg"
+        },
+        {
+          "id": "ww-summit",
+          "name": "Summit",
+          "still": "https://webcams.skiwhitewater.com/webcams/summit/current.jpg"
+        },
+        {
+          "id": "ww-glory",
+          "name": "Glory Ridge",
+          "still": "https://webcams.skiwhitewater.com/webcams/glory/current.jpg"
+        },
+        {
+          "id": "ww-weatherstick",
+          "name": "Weather Stick",
+          "still": "https://webcams.skiwhitewater.com/webcams/weatherstick/current.jpg"
+        },
+        {
+          "id": "ww-raven",
+          "name": "Raven",
+          "still": "https://webcams.skiwhitewater.com/webcams/raven/current.jpg"
         }
       ]
     }

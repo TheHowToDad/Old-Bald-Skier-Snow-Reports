@@ -1,4 +1,5 @@
 (() => {
+  const bust = (url, v) => url + (url.includes('?') ? '&' : '?') + 't=' + v;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let cfg, status = {};
 
@@ -13,7 +14,7 @@
   function cardHTML(cam) {
     if (cam.still) {
       return `<button class="cam-card cam-still" data-id="${cam.id}" aria-label="View ${esc(cam.name)} larger">
-        <img loading="lazy" alt="${esc(cam.name)}" src="${esc(cam.still)}?t=${Math.floor(Date.now() / 600000)}">
+        <img loading="lazy" alt="${esc(cam.name)}" src="${esc(bust(cam.still, Math.floor(Date.now() / 600000)))}">
         <span class="cam-name">${esc(cam.name)}</span></button>`;
     }
     return `<button class="cam-card" data-id="${cam.id}" data-yt="${cam.yt}" aria-label="Watch ${esc(cam.name)} live">
@@ -117,7 +118,7 @@
       if (!dialog.open) dialog.showModal();
       return;
     }
-    body.innerHTML = `<img class="cam-frame" alt="${esc(cam.name)}" src="${esc(cam.still)}?t=${Date.now()}">`;
+    body.innerHTML = `<img class="cam-frame" alt="${esc(cam.name)}" src="${esc(bust(cam.still, Date.now()))}">`;
     const img = body.querySelector('img');
     if (cam.timelapse) {                                   // link switches the same pop-out between still and timelapse
       const label = cam.timelapseText || 'Watch timelapse';
@@ -127,9 +128,9 @@
         e.preventDefault();
         playing = !playing;
         img.onerror = playing ? () => {
-          playing = false; img.src = `${cam.still}?t=${Date.now()}`; link.textContent = 'Timelapse not ready yet - try again later';
+          playing = false; img.src = bust(cam.still, Date.now()); link.textContent = 'Timelapse not ready yet - try again later';
         } : null;
-        img.src = playing ? `${cam.timelapse}?t=${Math.floor(Date.now() / 300000)}` : `${cam.still}?t=${Date.now()}`;
+        img.src = playing ? `${cam.timelapse}?t=${Math.floor(Date.now() / 300000)}` : bust(cam.still, Date.now());
         link.textContent = playing ? 'Show current image' : label;
       };
     } else if (cam.link) {
@@ -180,7 +181,7 @@
     refresh();
     setInterval(refresh, 5 * 60 * 1000);
     setInterval(() => document.querySelectorAll('.cam-still img').forEach(i => {
-      i.src = i.src.replace(/\?t=\d+/, '?t=' + Math.floor(Date.now() / 600000));
+      i.src = i.src.replace(/([?&])t=\d+/, '$1t=' + Math.floor(Date.now() / 600000));
     }), 10 * 60 * 1000);
   }
 
