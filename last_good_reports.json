@@ -1,14 +1,14 @@
 {
  "Kimberley": {
   "report": {
-   "overnight": "25",
-   "last_24_hours": "25",
-   "last_48_hours": "26",
-   "last_7_days": "46",
-   "base": "50",
-   "season_total": "96"
+   "overnight": "7",
+   "last_24_hours": "17",
+   "last_48_hours": "42",
+   "last_7_days": "58",
+   "base": "60",
+   "season_total": "113"
   },
-  "time": "2026-12-21T12:21:23Z"
+  "time": "2026-12-22T12:11:01Z"
  },
  "Fernie": {
   "report": {
@@ -27,11 +27,11 @@
    "last_hour": "0",
    "24_hours": "30",
    "48_hours": "36",
-   "7_days": "68",
-   "base_depth": "146",
+   "7_days": "65",
+   "base_depth": "145",
    "season_total": "361"
   },
-  "time": "2026-12-22T11:11:10Z"
+  "time": "2026-12-22T12:11:01Z"
  },
  "Kicking Horse": {
   "report": {
