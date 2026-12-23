@@ -35,13 +35,13 @@
  },
  "Kicking Horse": {
   "report": {
-   "overnight": "2",
-   "last_24_hours": "5",
-   "last_48_hours": "12",
-   "last_7_days": "66",
-   "base": "104",
+   "overnight": "0",
+   "last_24_hours": "0",
+   "last_48_hours": "5",
+   "last_7_days": "62",
+   "base": "100",
    "season_total": "225"
   },
-  "time": "2026-12-22T10:50:58Z"
+  "time": "2026-12-23T10:41:19Z"
  }
 }
