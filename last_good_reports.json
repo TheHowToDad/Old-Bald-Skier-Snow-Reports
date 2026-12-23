@@ -25,13 +25,13 @@
   "report": {
    "new_snow": "4",
    "last_hour": "0",
-   "24_hours": "10",
-   "48_hours": "36",
+   "24_hours": "9",
+   "48_hours": "35",
    "7_days": "65",
    "base_depth": "137",
    "season_total": "363"
   },
-  "time": "2026-12-23T07:06:03Z"
+  "time": "2026-12-23T07:11:17Z"
  },
  "Kicking Horse": {
   "report": {
