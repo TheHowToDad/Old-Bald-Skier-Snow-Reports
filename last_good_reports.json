@@ -23,15 +23,15 @@
  },
  "Revelstoke": {
   "report": {
-   "new_snow": "1",
-   "last_hour": "0",
-   "24_hours": "3",
-   "48_hours": "15",
-   "7_days": "61",
-   "base_depth": "135",
-   "season_total": "358"
+   "new_snow": "2",
+   "last_hour": "1",
+   "24_hours": "2",
+   "48_hours": "14",
+   "7_days": "62",
+   "base_depth": "134",
+   "season_total": "359"
   },
-  "time": "2026-12-23T18:45:45Z"
+  "time": "2026-12-23T19:10:55Z"
  },
  "Kicking Horse": {
   "report": {
