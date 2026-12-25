@@ -1,14 +1,14 @@
 {
  "Kimberley": {
   "report": {
-   "overnight": "5",
-   "last_24_hours": "5",
-   "last_48_hours": "5",
-   "last_7_days": "63",
-   "base": "61",
-   "season_total": "118"
+   "overnight": "4",
+   "last_24_hours": "10",
+   "last_48_hours": "15",
+   "last_7_days": "59",
+   "base": "70",
+   "season_total": "128"
   },
-  "time": "2026-12-24T12:31:42Z"
+  "time": "2026-12-25T12:01:01Z"
  },
  "Fernie": {
   "report": {
