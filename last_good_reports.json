@@ -1,25 +1,25 @@
 {
  "Kimberley": {
   "report": {
-   "overnight": "4",
-   "last_24_hours": "10",
-   "last_48_hours": "15",
-   "last_7_days": "59",
-   "base": "70",
-   "season_total": "128"
+   "overnight": "2",
+   "last_24_hours": "2",
+   "last_48_hours": "12",
+   "last_7_days": "60",
+   "base": "68",
+   "season_total": "130"
   },
-  "time": "2026-12-25T12:01:01Z"
+  "time": "2026-12-26T12:21:07Z"
  },
  "Fernie": {
   "report": {
-   "overnight": "20",
-   "last_24_hours": "24",
-   "last_48_hours": "38",
-   "last_7_days": "132",
-   "base": "158",
-   "season_total": "313"
+   "overnight": "10",
+   "last_24_hours": "12",
+   "last_48_hours": "34",
+   "last_7_days": "133",
+   "base": "162",
+   "season_total": "323"
   },
-  "time": "2026-12-25T13:45:39Z"
+  "time": "2026-12-26T12:21:07Z"
  },
  "Revelstoke": {
   "report": {
