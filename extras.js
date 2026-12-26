@@ -1,12 +1,12 @@
 /* Page extras: header with "last checked" time, "Snow at a glance" table, phone-friendly stat tiles,
-   and a season chart (bar graph) for each resort that opens when its button is clicked.
+   and a snowfall tracker (season-to-date line graph) for each resort that opens when its button is clicked.
    Reads the page the scraper writes; does not change any of its numbers. */
 (() => {
   'use strict';
   const cfg = window.CAMS_CONFIG || {};
   const site = Object.assign({
     title: 'Snow Reports', tagline: '', timeZone: 'America/Edmonton',
-    historyUrl: 'snow_history.json', statusUrl: '', staleMinutes: 120
+    historyUrl: 'snow_history.json', backfillUrl: 'snow_history_backfill.json', statusUrl: '', staleMinutes: 120
   }, cfg.site || {});
 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -128,100 +128,191 @@
     return box;
   }
 
-  /* ---------- season chart ---------- */
+  /* ---------- snowfall tracker: season-to-date line graph ----------
+     One dot per day on which the resort's reported season total went UP. Days with no new snow get no dot.
+     A day's dot is added at midnight (Mountain time): today is never plotted, only finished days.
+     The x axis always runs Nov 1 - Apr 30; past seasons can be overlaid on the same axis. */
   let historyPromise = null;
-  const loadHistory = () => historyPromise || (historyPromise =
-    fetch(`${site.historyUrl}?t=${Math.floor(Date.now() / 600000)}`, { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null)).catch(() => null));
+  const loadHistory = () => historyPromise || (historyPromise = (async () => {
+    const t = Math.floor(Date.now() / 600000);
+    const get = async url => { try { const r = await fetch(`${url}?t=${t}`, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+    const [back, live] = await Promise.all([get(site.backfillUrl), get(site.historyUrl)]);
+    const merged = {};
+    [back, live].forEach(src => {                                  // live readings win over back-dated ones
+      Object.entries((src && src.resorts) || {}).forEach(([name, days]) => {
+        merged[name] = merged[name] || {};
+        Object.entries(days).forEach(([d, rec]) => { merged[name][d] = Object.assign({}, merged[name][d], rec); });
+      });
+    });
+    return Object.keys(merged).length ? merged : null;
+  })());
 
+  const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const isoShort = iso => { const [, m, d] = iso.split('-'); return `${MONTHS[+m - 1]} ${+d}`; };
-  const isoLong = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const isoLong = iso => { const [y, m, d] = iso.split('-'); return `${MONTHS_LONG[+m - 1]} ${+d}, ${y}`; };
+  const seasonLabel = y => `${y}\u2013${String(y + 1).slice(2)}`;
+  const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: site.timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+  // Nov 1 = slot 0 ... Apr 30 = slot 181. Slots follow the calendar (incl. Feb 29) so the same date lines up in every season.
+  const SLOT = (() => {
+    const m = {}; let i = 0;
+    [[11, 30], [12, 31], [1, 31], [2, 29], [3, 31], [4, 30]].forEach(([mo, n]) => {
+      for (let d = 1; d <= n; d++) m[`${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`] = i++;
+    });
+    return m;
+  })();
+  const LAST_SLOT = 181;
+  const MONTH_TICKS = [[0, 'Nov 1'], [30, 'Dec 1'], [61, 'Jan 1'], [92, 'Feb 1'], [121, 'Mar 1'], [152, 'Apr 1'], [181, 'Apr 30']];
+
   function niceScale(max) {
-    const step = [1, 2, 5, 10, 20, 25, 50, 100, 200].find(s => max / s <= 5) || 200;
+    const step = [5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => max / s <= 5) || 500;
     return { step, top: Math.ceil(max / step) * step };
   }
 
+  // The dots for one resort and one season (seasonYear = the year it starts in).
+  function seasonDots(days, seasonYear, today) {
+    const start = `${seasonYear}-11-01`, end = `${seasonYear + 1}-04-30`;
+    let series = Object.keys(days).filter(d => d >= start && d <= end && d < today && days[d].season != null)
+      .sort().map(d => [d, days[d].season]);
+    // 1. drop one-day glitches (a reading that dips or jumps and comes straight back)
+    series = series.filter((p, i) => {
+      if (i === 0 || i === series.length - 1) return true;
+      const a = series[i - 1][1], b = series[i + 1][1];
+      return !(a <= b && (p[1] < a || p[1] > b));
+    });
+    // 2. a dot only when the reported season total goes up
+    let pts = [], last = null;
+    for (const [date, v] of series) {
+      if (last === null) { pts.push({ date, v }); last = v; continue; }
+      if (v > last) { pts.push({ date, v }); last = v; }
+      else if (v < last) {
+        if (pts.length === 1 && v < last * 0.5) pts = [{ date, v }];   // last year's total still showing, now reset
+        last = v;                                                      // the resort revised its total: follow it, no dot
+      }
+    }
+    pts = pts.filter(p => p.v > 0);
+    pts.forEach((p, i) => { p.slot = SLOT[p.date.slice(5)]; p.gain = i ? p.v - pts[i - 1].v : null; p.since = i ? pts[i - 1].date : null; });
+    return pts.filter(p => p.slot != null);
+  }
+
   function buildChart(panel, name, history) {
-    const days = history && history.resorts && history.resorts[name];
-    const dates = days ? Object.keys(days).sort() : [];
-    if (!dates.length) {
-      panel.innerHTML = '<p class="chart-note">The season chart is just getting started. It fills in as each day\u2019s snow report is recorded, so check back tomorrow.</p>';
+    const days = history && history[name];
+    const today = todayISO();
+    const td = today.split('-').map(Number);
+    const currentYear = td[1] >= 11 ? td[0] : td[0] - 1;             // May-Oct counts as "just finished" season
+    const years = new Set();
+    Object.keys(days || {}).forEach(d => { const [y, m] = d.split('-').map(Number); if (m >= 11) years.add(y); else if (m <= 4) years.add(y - 1); });
+    const all = [...years].sort((a, b) => b - a).map(y => ({ year: y, pts: seasonDots(days, y, today) })).filter(s => s.pts.length);
+    const primary = all.find(s => s.year === currentYear) || all[0];
+    if (!primary) {
+      panel.innerHTML = '<p class="chart-note">No snowfall has been recorded for this season yet. A dot is added at midnight on each day the resort reports new snow.</p>';
       return;
     }
-    const latest = days[dates[dates.length - 1]];
-    const MODES = { snow24: 'Daily snowfall', base: 'Base depth' };
+    const past = all.filter(s => s !== primary);
+    const COLORS = ['#ffb400', '#4cd37d', '#ff7a9c', '#b794ff'];
+    const lastDot = primary.pts[primary.pts.length - 1];
+
     panel.innerHTML = `<div class="chart-head">
-        <div class="chart-tabs" role="tablist">${Object.entries(MODES).map(([k, l], i) =>
-          `<button type="button" role="tab" data-mode="${k}" aria-selected="${i === 0}">${l}</button>`).join('')}</div>
-        <div class="chart-sum">Season total ${latest.season != null ? latest.season + ' cm' : '\u2013'} \u00b7 Base now ${latest.base != null ? latest.base + ' cm' : '\u2013'} \u00b7 ${dates.length} day${dates.length > 1 ? 's' : ''} recorded since ${isoShort(dates[0])}</div>
+        <div class="chart-title">Snowfall to date <small>${seasonLabel(primary.year)} season</small></div>
+        <div class="chart-sum"><b>${lastDot.v} cm</b> so far, as of ${isoShort(lastDot.date)} \u00b7 ${primary.pts.length} snowfall day${primary.pts.length > 1 ? 's' : ''} recorded</div>
       </div>
-      <div class="chart-svg"></div>
-      <div class="chart-caption" aria-live="polite"></div>
-      <p class="chart-note">Snowfall bars show the biggest 24-hour total the resort reported on each day, so the bars won\u2019t add up exactly to the season total. Tap or hover a bar for details.</p>`;
+      <div class="chart-compare">${past.length
+        ? '<span>Compare with:</span>' + past.map((s, i) => `<label class="chip"><input type="checkbox" value="${s.year}"><i style="background:${COLORS[i % COLORS.length]}"></i>${seasonLabel(s.year)}${s.pts[0].slot > 20 ? ' (from ' + isoShort(s.pts[0].date) + ')' : ''}</label>`).join('')
+        : '<span class="muted">Past seasons will appear here as a comparison option once they have been recorded.</span>'}</div>
+      <div class="chart-svg"><div class="chart-tip" hidden></div></div>
+      <div class="chart-legend"></div>
+      <p class="chart-note">One dot for each day the resort\u2019s reported season total went up; days without new snow get no dot. New dots are added at midnight, local time. Hover or tap a dot for the date and total.</p>`;
 
-    const svgBox = panel.querySelector('.chart-svg'), cap = panel.querySelector('.chart-caption');
+    const box = panel.querySelector('.chart-svg'), tip = panel.querySelector('.chart-tip'), legend = panel.querySelector('.chart-legend');
+    const chosen = new Set();
 
-    let current = 'snow24';
-    function draw(mode) {
-      current = mode;
-      const first = new Date(dates[0] + 'T12:00:00Z'), last = new Date(dates[dates.length - 1] + 'T12:00:00Z');
-      const n = Math.round((last - first) / 864e5) + 1;
-      const series = Array.from({ length: n }, (_, i) => {
-        const iso = new Date(first.getTime() + i * 864e5).toISOString().slice(0, 10);
-        const rec = days[iso] || null;
-        return { iso, rec, v: rec && rec[mode] != null ? rec[mode] : null };
-      });
-      const { step, top } = niceScale(Math.max(1, ...series.map(s => s.v || 0)));
-      const W = Math.max(300, Math.round(svgBox.clientWidth || 760));
-      const H = Math.round(Math.min(300, Math.max(210, W * 0.36)));
-      const ml = 34, mr = 8, mt = 10, mb = 28, pw = W - ml - mr, ph = H - mt - mb, bw = pw / n;
+    function draw() {
+      const shown = [{ s: primary, color: '#1E90FF', cur: true }].concat(
+        past.map((s, i) => ({ s, color: COLORS[i % COLORS.length], cur: false })).filter(x => chosen.has(x.s.year)));
+      const W = Math.max(300, Math.round(box.clientWidth || 760));
+      const H = Math.round(Math.min(340, Math.max(230, W * 0.42)));
+      const ml = 44, mr = 12, mt = 14, mb = 30, pw = W - ml - mr, ph = H - mt - mb;
+      const X = slot => ml + (slot / LAST_SLOT) * pw;
+      const { step, top } = niceScale(Math.max(10, ...shown.flatMap(x => x.s.pts.map(p => p.v))));
+      const Y = v => mt + ph - (v / top) * ph;
       let g = '';
-      for (let v = 0; v <= top; v += step) {
-        const y = mt + ph - (v / top) * ph;
-        g += `<line class="grid" x1="${ml}" x2="${W - mr}" y1="${y}" y2="${y}"/><text class="ylab" x="${ml - 6}" y="${y + 4}" text-anchor="end">${v}</text>`;
-      }
-      let bars = '', xl = '';
-      series.forEach((s, i) => {
-        const x = ml + i * bw;
-        if (s.v != null) {
-          const h = Math.max(s.v > 0 ? 1.5 : 0, (s.v / top) * ph);
-          bars += `<rect class="bar" data-i="${i}" x="${x + bw * 0.12}" y="${mt + ph - h}" width="${Math.max(1.5, bw * 0.76)}" height="${h}" rx="${Math.min(3, bw * 0.2)}"/>`;
-        }
-        if (n <= 14 || i === 0 || s.iso.endsWith('-01')) {
-          xl += `<text class="xlab" x="${x + bw / 2}" y="${H - 9}" text-anchor="${i === 0 ? 'start' : 'middle'}">${isoShort(s.iso)}</text>`;
-        }
+      for (let v = 0; v <= top; v += step) g += `<line class="grid" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ylab" x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+      let xl = '';
+      const narrow = W < 520;                                  // phones: just the month names, left-aligned to each month start
+      const ticks = narrow ? [[0, 'Nov'], [30, 'Dec'], [61, 'Jan'], [92, 'Feb'], [121, 'Mar'], [152, 'Apr']] : MONTH_TICKS;
+      ticks.forEach(([slot, label], i) => {
+        const anchor = narrow ? 'start' : (i === 0 ? 'start' : (i === ticks.length - 1 ? 'end' : 'middle'));
+        xl += `<line class="tick" x1="${X(slot)}" x2="${X(slot)}" y1="${mt + ph}" y2="${mt + ph + 4}"/><text class="xlab" x="${X(slot)}" y="${H - 9}" text-anchor="${anchor}">${label}</text>`;
       });
-      const hit = series.map((s, i) => `<rect class="hit" data-i="${i}" x="${ml + i * bw}" y="${mt}" width="${bw}" height="${ph}"/>`).join('');
-      svgBox.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)} ${MODES[mode].toLowerCase()} in centimetres, ${isoShort(dates[0])} to ${isoShort(dates[dates.length - 1])}">${g}${bars}${xl}${hit}</svg>`;
+      let lines = '', dots = '';
+      const rad = W < 500 ? 2.8 : 4;
+      const items = [];
+      // past seasons first so the current season is drawn on top
+      shown.slice().reverse().forEach(({ s, color, cur }) => {
+        lines += `<polyline class="line ${cur ? 'cur' : 'old'}" stroke="${color}" points="${s.pts.map(p => `${X(p.slot)},${Y(p.v)}`).join(' ')}"/>`;
+        s.pts.forEach(p => {
+          items.push({ s, p, cur, cx: X(p.slot), cy: Y(p.v), id: `${s.year}|${p.date}` });
+          dots += `<circle class="dot ${cur ? 'cur' : 'old'}" data-id="${s.year}|${p.date}" cx="${X(p.slot)}" cy="${Y(p.v)}" r="${cur ? rad : rad - 1}" fill="${color}"/>`;
+        });
+      });
+      const old = box.querySelector('svg'); if (old) old.remove();
+      box.insertAdjacentHTML('afterbegin', `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${esc(name)} snowfall to date in centimetres, November 1 to April 30. Use the left and right arrow keys to step through the dots.">
+        <text class="ytitle" x="12" y="${mt + ph / 2}" transform="rotate(-90 12 ${mt + ph / 2})" text-anchor="middle">Snowfall to date (cm)</text>${g}${xl}${lines}${dots}</svg>`);
+      legend.innerHTML = shown.map(({ s, color, cur }) =>
+        `<span><i style="background:${color}"></i>${seasonLabel(s.year)}${cur ? ' (this season)' : ''}</span>`).join('');
 
-      const show = i => {
-        const s = series[i];
-        svgBox.querySelectorAll('.bar').forEach(b => b.classList.toggle('sel', +b.dataset.i === i));
-        const r = s.rec;
-        cap.textContent = r
-          ? `${isoLong(s.iso)}: ${r.snow24 != null ? r.snow24 + ' cm snowfall (24 h)' : 'no snowfall figure'}${r.base != null ? ' \u00b7 base ' + r.base + ' cm' : ''}`
-          : `${isoLong(s.iso)}: not recorded`;
+      const svg = box.querySelector('svg');
+      const dotEls = {}; svg.querySelectorAll('.dot').forEach(d => { dotEls[d.dataset.id] = d; });
+      const hideTip = () => { tip.hidden = true; svg.querySelectorAll('.dot.sel').forEach(d => d.classList.remove('sel')); };
+      const showTip = it => {
+        svg.querySelectorAll('.dot.sel').forEach(d => d.classList.remove('sel'));
+        dotEls[it.id].classList.add('sel');
+        tip.innerHTML = `<b>${isoLong(it.p.date)}</b><span>${it.p.v} cm snowfall to date</span>`
+          + (it.p.gain != null ? `<em>+${it.p.gain} cm since ${isoShort(it.p.since)}</em>` : '')
+          + (shown.length > 1 ? `<em>${seasonLabel(it.s.year)} season</em>` : '');
+        tip.hidden = false;
+        const w = tip.offsetWidth, h = tip.offsetHeight;
+        tip.style.left = Math.min(Math.max(it.cx - w / 2, 4), W - w - 4) + 'px';
+        tip.style.top = (it.cy - h - 12 < 0 ? it.cy + 14 : it.cy - h - 12) + 'px';
       };
-      const svg = svgBox.querySelector('svg');
-      const pick = e => {
-        const r = svg.getBoundingClientRect();
-        const x = (e.clientX - r.left) * (W / r.width) - ml;
-        const i = Math.floor(x / bw);
-        if (i >= 0 && i < n) show(i);
+      // Days are only a few pixels apart, so pick the dot NEAREST the pointer instead of relying on tiny hover targets.
+      const nearest = (e, reach) => {
+        const r = svg.getBoundingClientRect(), k = W / r.width;
+        const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+        let best = null, bd = reach * reach;
+        items.forEach(it => {
+          const d = (it.cx - x) ** 2 + (it.cy - y) ** 2 - (it.cur ? 0.5 : 0);     // ties go to the current season
+          if (d < bd) { bd = d; best = it; }
+        });
+        return best;
       };
-      svg.addEventListener('pointermove', pick);
-      svg.addEventListener('pointerdown', pick);
-      show(n - 1);
+      svg.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        const it = nearest(e, 18); it ? showTip(it) : hideTip();
+      });
+      svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
+      svg.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse') return;
+        const it = nearest(e, 28); it ? showTip(it) : hideTip();
+      });
+      const cur = items.filter(i => i.cur); let k = -1;
+      svg.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        svg.classList.add('kbd');
+        k = k === -1 ? (e.key === 'ArrowRight' ? 0 : cur.length - 1) : Math.min(cur.length - 1, Math.max(0, k + (e.key === 'ArrowRight' ? 1 : -1)));
+        showTip(cur[k]);
+      });
+      svg.addEventListener('blur', () => { hideTip(); svg.classList.remove('kbd'); });
     }
 
-    const tabs = panel.querySelectorAll('.chart-tabs button');
-    tabs.forEach(b => b.addEventListener('click', () => {
-      tabs.forEach(t => t.setAttribute('aria-selected', String(t === b)));
-      draw(b.dataset.mode);
+    panel.querySelectorAll('.chart-compare input').forEach(cb => cb.addEventListener('change', () => {
+      cb.checked ? chosen.add(+cb.value) : chosen.delete(+cb.value);
+      draw();
     }));
-    draw('snow24');
+    draw();
     let timer;
-    window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (!panel.hidden) draw(current); }, 200); });
+    window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (!panel.hidden) draw(); }, 200); });
   }
 
   function addChartButton(r) {
@@ -231,7 +322,7 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'snow-forecast-link chart-btn';
-    btn.textContent = 'Season chart';
+    btn.textContent = 'Snowfall tracker';
     btn.setAttribute('aria-expanded', 'false');
     row.appendChild(btn);
     const panel = document.createElement('div');
@@ -241,7 +332,7 @@
     btn.addEventListener('click', async () => {
       panel.hidden = !panel.hidden;
       btn.setAttribute('aria-expanded', String(!panel.hidden));
-      btn.textContent = panel.hidden ? 'Season chart' : 'Hide chart';
+      btn.textContent = panel.hidden ? 'Snowfall tracker' : 'Hide tracker';
       if (!panel.hidden && !panel.dataset.ready) {
         panel.dataset.ready = '1';
         panel.innerHTML = '<p class="chart-note">Loading\u2026</p>';

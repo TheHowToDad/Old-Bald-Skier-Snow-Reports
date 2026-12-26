@@ -33,23 +33,43 @@ html{scroll-behavior:smooth}
 .stat b sup{font-size:.45em;margin-left:2px;font-weight:600}
 .stat span{display:block;font-size:.75rem;color:#9aa4ad}
 
-/* season chart */
+/* snowfall tracker (line graph) */
 button.chart-btn{border:0;cursor:pointer;font:inherit;font-weight:bold;line-height:inherit}
 .chart-panel{background:#2C2C2C;border-radius:10px;padding:14px 16px;margin:16px 0}
 .chart-panel[hidden]{display:none}
-.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:8px}
-.chart-tabs{display:inline-flex;background:#1f1f1f;border-radius:8px;padding:3px}
-.chart-tabs button{border:0;background:transparent;color:#cfd6dc;font:inherit;font-size:.9rem;padding:6px 14px;border-radius:6px;cursor:pointer}
-.chart-tabs button[aria-selected="true"]{background:#1E90FF;color:#fff;font-weight:600}
-.chart-sum{font-size:.85rem;color:#9aa4ad}
+.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin-bottom:6px}
+.chart-title{font-size:1.15rem;font-weight:700;color:#fff}
+.chart-title small{font-weight:400;font-size:.85rem;color:#9aa4ad;margin-left:6px}
+.chart-sum{font-size:.9rem;color:#cfd6dc}
+.chart-sum b{color:#fff}
+.chart-compare{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 4px;font-size:.9rem;color:#cfd6dc}
+.chart-compare .muted{color:#8b949e;font-size:.85rem}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid #555;border-radius:999px;cursor:pointer;user-select:none}
+.chip:has(input:checked){border-color:#9aa4ad;background:rgba(255,255,255,.08)}
+.chip input{accent-color:#1E90FF;margin:0}
+.chip i,.chart-legend i{display:inline-block;width:14px;height:4px;border-radius:2px}
+.chart-svg{position:relative}
 .chart-svg svg{width:100%;height:auto;display:block;touch-action:pan-y;max-width:100%}
 .chart-svg .grid{stroke:#4a4a4a;stroke-width:1}
+.chart-svg .tick{stroke:#6b7280;stroke-width:1}
 .chart-svg .ylab,.chart-svg .xlab{fill:#9aa4ad;font-size:11px}
-.chart-svg .bar{fill:#1E90FF}
-.chart-svg .bar.sel{fill:#7fd0ff}
-.chart-svg .hit{fill:transparent;cursor:pointer}
-.chart-caption{min-height:1.5em;margin-top:6px;font-weight:600;color:#fff}
-.chart-note{margin:6px 0 0;font-size:.8rem;color:#8b949e}
+.chart-svg .ytitle{fill:#8b949e;font-size:11px}
+.chart-svg .line{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.chart-svg .line.cur{stroke-width:2.5}
+.chart-svg .line.old{stroke-width:1.75;opacity:.85}
+.chart-svg .dot{stroke:#2C2C2C;stroke-width:1.5;transition:r .1s}
+.chart-svg .dot.sel{stroke:#fff;stroke-width:2;r:6}
+.chart-svg svg{cursor:crosshair}
+.chart-svg svg:focus{outline:none}
+.chart-svg svg.kbd:focus{outline:2px solid #ffb400;outline-offset:2px;border-radius:6px}
+.chart-tip{position:absolute;z-index:3;pointer-events:none;background:#111;border:1px solid #555;border-radius:8px;padding:7px 10px;font-size:.85rem;line-height:1.35;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.chart-tip[hidden]{display:none}
+.chart-tip b{display:block;color:#fff}
+.chart-tip span{display:block;color:#7fd0ff;font-weight:600}
+.chart-tip em{display:block;font-style:normal;color:#9aa4ad;font-size:.8rem}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:.85rem;color:#cfd6dc}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.chart-note{margin:8px 0 0;font-size:.8rem;color:#8b949e}
 
 /* phones */
 @media (max-width:700px){

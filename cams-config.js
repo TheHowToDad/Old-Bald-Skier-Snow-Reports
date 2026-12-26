@@ -6,7 +6,8 @@ window.CAMS_CONFIG = {
     "timeZone": "America/Edmonton",
     "historyUrl": "snow_history.json",
     "statusUrl": "https://raw.githubusercontent.com/thehowtodad/Old-Bald-Skier-Snow-Reports/site-status/status.json",
-    "staleMinutes": 120
+    "staleMinutes": 120,
+    "backfillUrl": "snow_history_backfill.json"
   },
   "snapshotBase": "https://raw.githubusercontent.com/thehowtodad/Old-Bald-Skier-Snow-Reports/cam-snapshots/",
   "staleAfterMinutes": 180,
