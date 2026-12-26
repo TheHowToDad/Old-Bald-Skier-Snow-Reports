@@ -50,12 +50,12 @@ window.CAMS_CONFIG = {
         {
           "id": "fer-cedar",
           "name": "Cedar Bowl",
-          "yt": "XOeG7cqi_GU"
+          "yt": "kqgWOPB3E2k"
         },
         {
           "id": "fer-lizard",
           "name": "Lizard Cam",
-          "yt": "KAMmoKIweUM"
+          "yt": "JFTcqJhhNJM"
         },
         {
           "id": "fer-white",
@@ -105,7 +105,7 @@ window.CAMS_CONFIG = {
         {
           "id": "kh-crystal",
           "name": "Crystal Bowl",
-          "yt": "edZs_NXeNa8"
+          "yt": "rRZv3VvZDRM"
         },
         {
           "id": "kh-plot",
