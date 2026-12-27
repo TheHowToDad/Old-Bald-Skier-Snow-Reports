@@ -213,6 +213,10 @@ whitewater_snow_report = with_retries(get_whitewater_snow_report, 'Whitewater')
 # ---------------------------------------------------------------------------
 HISTORY_FILE = 'snow_history.json'
 HISTORY_TZ = ZoneInfo('America/Edmonton')   # the same zone the page uses, so each day rolls over at local midnight
+RESORT_TZ = {                                # each resort's own clock, so its day rolls over at ITS midnight
+    'Kimberley': 'America/Edmonton', 'Fernie': 'America/Edmonton', 'Kicking Horse': 'America/Edmonton',
+    'Revelstoke': 'America/Vancouver', 'Whitewater': 'America/Vancouver',
+}
 FIELD_ALIASES = {                           # each resort words its labels a little differently
     'overnight': ('overnight', 'new_snow'),
     'snow24': ('last_24_hours', '24_hours'),
@@ -232,7 +236,7 @@ def to_number(value):
     return int(number) if number == int(number) else number
 
 
-def update_history(reports):
+def update_history(reports, now=None):
     try:
         try:
             with open(HISTORY_FILE) as f:
@@ -240,7 +244,7 @@ def update_history(reports):
         except (FileNotFoundError, ValueError):
             history = {}
         resorts = history.setdefault('resorts', {})
-        today = datetime.now(HISTORY_TZ).strftime('%Y-%m-%d')
+        now = now or datetime.now(timezone.utc)
         for name, report in reports.items():
             if not report:
                 continue
@@ -254,6 +258,7 @@ def update_history(reports):
                         break
             if not readings:
                 continue
+            today = now.astimezone(ZoneInfo(RESORT_TZ.get(name, 'America/Edmonton'))).strftime('%Y-%m-%d')
             day = resorts.setdefault(name, {}).setdefault(today, {})
             for field, number in readings.items():
                 if field in KEEP_BIGGEST and field in day:
@@ -479,6 +484,7 @@ with open('index.html', 'w') as html_file:
         html_file.write('</div>\n')  # Close section div
 
 print("done")
+
 
 
 
