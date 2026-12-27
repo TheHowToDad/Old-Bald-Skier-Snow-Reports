@@ -1,4 +1,4 @@
-// Single source of truth: used by the page (cams.js, extras.js) and the snapshot job (scripts/capture.py)
+// Single source of truth: used by the page (cams.js, extras.js) and the snapshot job (scripts/capture.py, scripts/daily_photos.py)
 window.CAMS_CONFIG = {
   "site": {
     "title": "Old Bald Skier Snow Reports",
@@ -36,7 +36,12 @@ window.CAMS_CONFIG = {
           "still": "current.jpg",
           "hideOriginal": true,
           "timelapse": "https://raw.githubusercontent.com/thehowtodad/Old-Bald-Skier-Snow-Reports/vosker-timelapse/timelapse.gif",
-          "timelapseText": "Watch timelapse (last 48 images)"
+          "timelapseText": "Watch timelapse (last 48 images)",
+          "daily": {
+            "at": "05:30",
+            "tz": "America/Edmonton",
+            "label": "5:30 am"
+          }
         }
       ]
     },
@@ -45,8 +50,13 @@ window.CAMS_CONFIG = {
       "cams": [
         {
           "id": "fer-griz",
-          "name": "Griz Cam",
-          "yt": "MGKJlITiEZA"
+          "name": "Griz Fresh Snow Cam",
+          "yt": "MGKJlITiEZA",
+          "daily": {
+            "at": "15:15",
+            "tz": "America/Edmonton",
+            "label": "3:15 pm"
+          }
         },
         {
           "id": "fer-cedar",
@@ -80,8 +90,13 @@ window.CAMS_CONFIG = {
       "cams": [
         {
           "id": "rev-gnorm",
-          "name": "Revelstoke Mountain",
-          "still": "https://www.revelstokemountainresort.com/uploads/gnorm/gnorm-small.jpg"
+          "name": "Gnorm Snow Cam",
+          "still": "https://www.revelstokemountainresort.com/uploads/gnorm/gnorm-small.jpg",
+          "daily": {
+            "at": "15:15",
+            "tz": "America/Vancouver",
+            "label": "3:15 pm"
+          }
         }
       ]
     },
@@ -111,7 +126,12 @@ window.CAMS_CONFIG = {
         {
           "id": "kh-plot",
           "name": "Snow Plot",
-          "yt": "ZNJwFLax4A4"
+          "yt": "ZNJwFLax4A4",
+          "daily": {
+            "at": "15:15",
+            "tz": "America/Edmonton",
+            "label": "3:15 pm"
+          }
         },
         {
           "id": "kh-base",
@@ -145,8 +165,13 @@ window.CAMS_CONFIG = {
         },
         {
           "id": "ww-weatherstick",
-          "name": "Weather Stick",
-          "still": "https://webcams.skiwhitewater.com/webcams/weatherstick/current.jpg"
+          "name": "Summit Weather Station",
+          "still": "https://webcams.skiwhitewater.com/webcams/weatherstick/current.jpg",
+          "daily": {
+            "at": "15:15",
+            "tz": "America/Vancouver",
+            "label": "3:15 pm"
+          }
         },
         {
           "id": "ww-raven",
@@ -155,5 +180,6 @@ window.CAMS_CONFIG = {
         }
       ]
     }
-  }
+  },
+  "dailyBase": "https://raw.githubusercontent.com/thehowtodad/Old-Bald-Skier-Snow-Reports/daily-photos/"
 };

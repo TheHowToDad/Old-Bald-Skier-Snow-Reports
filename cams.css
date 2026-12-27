@@ -58,3 +58,14 @@ dialog.cam-dialog::backdrop{background:rgba(0,0,0,.8)}
   .cam-name,.cam-age{font-size:.75rem;padding:5px 8px}
   .cam-bar{padding:8px 10px}
 }
+
+/* view tabs (Live / Timelapse / daily photo) */
+.cam-views{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:0 12px 10px}
+.cam-views[hidden],.cam-note[hidden],.cam-date[hidden]{display:none}
+.cam-tabs{display:inline-flex;gap:4px;background:#1f1f1f;border-radius:8px;padding:3px;flex-wrap:wrap}
+.cam-tabs button{border:0;background:transparent;color:#cfd6dc;font:inherit;font-size:.85rem;padding:6px 12px;border-radius:6px;cursor:pointer}
+.cam-tabs button:hover{background:#2c2c2c}
+.cam-tabs button[aria-selected="true"]{background:#1E90FF;color:#fff;font-weight:600}
+.cam-date{background:#1f1f1f;color:#fff;border:1px solid #444;border-radius:6px;padding:5px 8px;font:inherit;font-size:.85rem}
+.cam-note{padding:8px 14px 0;font-size:.85rem;color:#cfd6dc;text-align:center}
+.cam-msg{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:24px;background:#1a1a1a;color:#cfd6dc;line-height:1.5}

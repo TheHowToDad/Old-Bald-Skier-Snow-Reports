@@ -57,11 +57,13 @@
     d.innerHTML = `<div class="cam-bar"><strong></strong><span class="cam-count"></span>
       <a target="_blank" rel="noopener">Open on YouTube</a>
       <button class="cam-close" aria-label="Close">&times;</button></div>
+      <div class="cam-views" hidden><div class="cam-tabs" role="tablist"></div><select class="cam-date" aria-label="Choose a day" hidden></select></div>
       <div class="cam-stage">
         <div class="cam-body"></div>
         <div class="cam-edge cam-edge-l"><button class="cam-nav cam-prev" aria-label="Previous camera">&#8249;</button></div>
         <div class="cam-edge cam-edge-r"><button class="cam-nav cam-next" aria-label="Next camera">&#8250;</button></div>
       </div>
+      <div class="cam-note" aria-live="polite" hidden></div>
       <div class="cam-dots" aria-hidden="true"></div>`;
     document.body.appendChild(d);
     const close = () => { d.close(); };
@@ -71,6 +73,7 @@
     d.addEventListener('click', e => { if (e.target === d) close(); });          // click on backdrop
     d.addEventListener('close', () => { d.querySelector('.cam-body').innerHTML = ''; }); // stops playback
     d.addEventListener('keydown', e => {                                          // arrow keys step through cameras
+      if (e.target.tagName === 'SELECT') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); nav(d, -1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); nav(d, 1); }
     });
@@ -97,6 +100,62 @@
     open(list[(cam.idx + delta + list.length) % list.length], dialog);
   }
 
+  const msg = t => `<div class="cam-msg">${t}</div>`;
+  const dayOf = (tz, d) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  const shortDay = iso => { const [, m, d] = iso.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m - 1] + ' ' + +d; };
+  const clock = (iso, tz) => new Intl.DateTimeFormat('en-CA', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz }).format(new Date(iso));
+  const loadDaily = async () => {
+    if (!cfg.dailyBase) return {};
+    try { const r = await fetch(`${cfg.dailyBase}index.json?t=${Math.floor(Date.now() / 120000)}`, { cache: 'no-store' }); return r.ok ? await r.json() : {}; }
+    catch (e) { return {}; }
+  };
+
+  function viewsFor(cam) {
+    const v = [{ id: 'main', label: cam.yt ? 'Live' : 'Current' }];
+    if (cam.timelapse) v.push({ id: 'timelapse', label: 'Timelapse' });
+    if (cam.daily && cfg.dailyBase) v.push({ id: 'daily', label: `${cam.daily.label} photo` });
+    return v;
+  }
+
+  async function render(cam, dialog, view) {
+    const body = dialog.querySelector('.cam-body'), note = dialog.querySelector('.cam-note'), picker = dialog.querySelector('.cam-date');
+    const token = dialog._token = (dialog._token || 0) + 1;            // ignore a slow answer if the person has already moved on
+    note.hidden = true; picker.hidden = true; picker.innerHTML = ''; picker.onchange = null;
+    dialog.querySelectorAll('.cam-tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+    if (view === 'main') {
+      body.innerHTML = cam.yt
+        ? `<iframe class="cam-frame" title="${esc(cam.name)} live stream"
+            src="https://www.youtube.com/embed/${cam.yt}?autoplay=1&mute=1&rel=0&playsinline=1"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+        : `<img class="cam-frame" alt="${esc(cam.name)}" src="${esc(bust(cam.still, Date.now()))}">`;
+    } else if (view === 'timelapse') {
+      body.innerHTML = `<img class="cam-frame" alt="${esc(cam.name)} timelapse" src="${cam.timelapse}?t=${Math.floor(Date.now() / 300000)}">`;
+      body.querySelector('img').onerror = () => { body.innerHTML = msg('The timelapse isn\u2019t ready yet. It needs at least two saved images.'); };
+    } else if (view === 'daily') {
+      body.innerHTML = msg('Loading\u2026');
+      const index = await loadDaily();
+      if (token !== dialog._token) return;
+      const plan = cam.daily, entry = index[cam.id], days = entry ? Object.keys(entry.photos).sort().reverse() : [];
+      if (!days.length) {
+        body.innerHTML = msg(`No ${esc(plan.label)} photo has been saved yet.<br>It is taken around ${esc(plan.label)} local time each day, just before the resort clears its snow board.`);
+        return;
+      }
+      const today = dayOf(plan.tz, new Date()), yesterday = dayOf(plan.tz, new Date(Date.now() - 864e5));
+      picker.innerHTML = days.map(d => `<option value="${d}">${d === today ? 'Today' : d === yesterday ? 'Yesterday' : shortDay(d)}</option>`).join('');
+      picker.hidden = days.length < 2;
+      const show = d => {
+        const p = entry.photos[d];
+        body.innerHTML = `<img class="cam-frame" alt="${esc(cam.name)} on ${shortDay(d)}" src="${cfg.dailyBase}${cam.id}/${d}.jpg?v=${encodeURIComponent(p.taken)}">`;
+        body.querySelector('img').onerror = () => { body.innerHTML = msg('That photo could not be loaded.'); };
+        note.textContent = `${shortDay(d)}, photo taken ${clock(p.taken, plan.tz)}`;
+        note.hidden = false;
+      };
+      picker.onchange = () => show(picker.value);
+      show(days[0]);
+    }
+  }
+
   function open(cam, dialog) {
     const body = dialog.querySelector('.cam-body'), link = dialog.querySelector('.cam-bar a');
     dialog.querySelector('strong').textContent = cam.name;
@@ -106,38 +165,19 @@
     dialog.querySelectorAll('.cam-edge').forEach(el => { el.hidden = total < 2; });
     dialog.querySelector('.cam-dots').innerHTML = total > 1
       ? Array.from({ length: total }, (_, i) => `<span class="${i === cam.idx ? 'on' : ''}"></span>`).join('') : '';
-    link.onclick = null; link.target = '_blank'; link.rel = 'noopener';
     body.classList.remove('slide-l', 'slide-r');
     if (dialog._dir) { void body.offsetWidth; body.classList.add(dialog._dir > 0 ? 'slide-r' : 'slide-l'); dialog._dir = 0; }
-    if (cam.yt) {
-      link.href = `https://www.youtube.com/watch?v=${cam.yt}`; link.textContent = 'Open on YouTube'; link.hidden = false;
-      body.innerHTML = `<iframe class="cam-frame" title="${esc(cam.name)} live stream"
-        src="https://www.youtube.com/embed/${cam.yt}?autoplay=1&mute=1&rel=0&playsinline=1"
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
-        referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-      if (!dialog.open) dialog.showModal();
-      return;
-    }
-    body.innerHTML = `<img class="cam-frame" alt="${esc(cam.name)}" src="${esc(bust(cam.still, Date.now()))}">`;
-    const img = body.querySelector('img');
-    if (cam.timelapse) {                                   // link switches the same pop-out between still and timelapse
-      const label = cam.timelapseText || 'Watch timelapse';
-      let playing = false;
-      link.removeAttribute('target'); link.href = '#'; link.textContent = label; link.hidden = false;
-      link.onclick = e => {
-        e.preventDefault();
-        playing = !playing;
-        img.onerror = playing ? () => {
-          playing = false; img.src = bust(cam.still, Date.now()); link.textContent = 'Timelapse not ready yet - try again later';
-        } : null;
-        img.src = playing ? `${cam.timelapse}?t=${Math.floor(Date.now() / 300000)}` : bust(cam.still, Date.now());
-        link.textContent = playing ? 'Show current image' : label;
-      };
-    } else if (cam.link) {
-      link.href = cam.link; link.textContent = cam.linkText || 'Open live view'; link.hidden = false;
-    } else {
-      link.hidden = true;
-    }
+
+    link.onclick = null; link.target = '_blank'; link.rel = 'noopener';       // the link is only for leaving the page
+    if (cam.yt) { link.href = `https://www.youtube.com/watch?v=${cam.yt}`; link.textContent = 'Open on YouTube'; link.hidden = false; }
+    else if (cam.link) { link.href = cam.link; link.textContent = cam.linkText || 'Open live view'; link.hidden = false; }
+    else link.hidden = true;
+
+    const list = viewsFor(cam), views = dialog.querySelector('.cam-views'), tabs = dialog.querySelector('.cam-tabs');
+    views.hidden = list.length < 2;
+    tabs.innerHTML = list.map(v => `<button type="button" role="tab" data-view="${v.id}" aria-selected="false">${esc(v.label)}</button>`).join('');
+    tabs.querySelectorAll('button').forEach(b => { b.onclick = () => render(cam, dialog, b.dataset.view); });
+    render(cam, dialog, 'main');
     if (!dialog.open) dialog.showModal();
   }
 
