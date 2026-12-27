@@ -162,6 +162,40 @@ def get_revelstoke_snow_report():
 
     return snow_report
 
+# Function to get Whitewater snow report. Their page is plain HTML, so no browser is needed.
+# The numbers come from the Summit weather plot (1950 m), which the resort clears daily at 3:30 pm.
+def get_whitewater_snow_report():
+    url = "https://whitewatermountainresort.com/conditions/"
+    try:
+        response = requests.get(url, timeout=30, headers={
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"})
+        if response.status_code != 200:
+            print(f"Whitewater: HTTP {response.status_code} from {url}")
+            return None
+        text = re.sub(r'\s+', ' ', BeautifulSoup(response.text, 'html.parser').get_text(' ', strip=True))
+        number = r'(\d+(?:\.\d+)?)'
+
+        def grab(pattern):
+            found = re.search(pattern, text, re.I)
+            return found.group(1) if found else None
+
+        report = {
+            "overnight": grab(r'Overnight Snow\s*' + number + r'\s*cm'),
+            "last_24_hours": grab(number + r'\s*cm\s*24\s*hr\b'),
+            "last_48_hours": grab(number + r'\s*cm\s*48\s*hr\b'),
+            "last_7_days": grab(number + r'\s*cm\s*7\s*days?\b'),
+            "base": grab(number + r'\s*cm\s*Current Base'),
+            "season_total": grab(number + r'\s*cm\s*Total Snowfall'),
+        }
+        missing = [key for key, value in report.items() if value is None]
+        if missing:
+            print(f"Whitewater: could not find {', '.join(missing)} on the page")
+            return None
+        return report
+    except Exception as e:
+        print(f"Whitewater error: {e}")
+        return None
+
 # Load existing data
 with open('scraped_data.json', 'r') as json_file:
     data = json.load(json_file)
@@ -171,13 +205,14 @@ kimberley_snow_report = with_retries(get_kimberley_snow_report, 'Kimberley')
 kicking_horse_snow_report = with_retries(get_kicking_horse_snow_report, 'Kicking Horse')
 fernie_snow_report = with_retries(get_fernie_snow_report, 'Fernie')
 revelstoke_snow_report = with_retries(get_revelstoke_snow_report, 'Revelstoke')
+whitewater_snow_report = with_retries(get_whitewater_snow_report, 'Whitewater')
 
 # ---------------------------------------------------------------------------
 # Season history: remember each day's numbers so the page can draw season charts.
 # Written to snow_history.json. A problem here never stops the page being built.
 # ---------------------------------------------------------------------------
 HISTORY_FILE = 'snow_history.json'
-HISTORY_TZ = ZoneInfo('America/Edmonton')   # Mountain time, so each day rolls over at local midnight
+HISTORY_TZ = ZoneInfo('America/Edmonton')   # the same zone the page uses, so each day rolls over at local midnight
 FIELD_ALIASES = {                           # each resort words its labels a little differently
     'overnight': ('overnight', 'new_snow'),
     'snow24': ('last_24_hours', '24_hours'),
@@ -234,6 +269,7 @@ update_history({
     'Kimberley': kimberley_snow_report,
     'Fernie': fernie_snow_report,
     'Revelstoke': revelstoke_snow_report,
+    'Whitewater': whitewater_snow_report,
     'Kicking Horse': kicking_horse_snow_report,
 })
 
@@ -280,11 +316,13 @@ _reports = apply_last_good({
     'Kimberley': kimberley_snow_report,
     'Fernie': fernie_snow_report,
     'Revelstoke': revelstoke_snow_report,
+    'Whitewater': whitewater_snow_report,
     'Kicking Horse': kicking_horse_snow_report,
 })
 kimberley_snow_report = _reports['Kimberley']
 fernie_snow_report = _reports['Fernie']
 revelstoke_snow_report = _reports['Revelstoke']
+whitewater_snow_report = _reports['Whitewater']
 kicking_horse_snow_report = _reports['Kicking Horse']
 
 # Generate the HTML file with updated dark mode styles, blue accents, and improved visuals
@@ -372,6 +410,8 @@ with open('index.html', 'w') as html_file:
                     snow_report = fernie_snow_report
                 elif resort_name == 'Revelstoke' and revelstoke_snow_report:
                     snow_report = revelstoke_snow_report
+                elif resort_name == 'Whitewater' and whitewater_snow_report:
+                    snow_report = whitewater_snow_report
 
                 if snow_report is None:
                     print(f"Warning: No snow report found for {resort_name}")
@@ -439,4 +479,7 @@ with open('index.html', 'w') as html_file:
         html_file.write('</div>\n')  # Close section div
 
 print("done")
+
+
+
 
