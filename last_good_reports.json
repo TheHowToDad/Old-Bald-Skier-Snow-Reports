@@ -35,14 +35,14 @@
  },
  "Kicking Horse": {
   "report": {
-   "overnight": "2",
-   "last_24_hours": "4",
-   "last_48_hours": "21",
-   "last_7_days": "76",
-   "base": "108",
-   "season_total": "249"
+   "overnight": "3",
+   "last_24_hours": "7",
+   "last_48_hours": "11",
+   "last_7_days": "57",
+   "base": "110",
+   "season_total": "256"
   },
-  "time": "2026-12-26T10:31:03Z"
+  "time": "2026-12-27T11:01:15Z"
  },
  "Whitewater": {
   "report": {
