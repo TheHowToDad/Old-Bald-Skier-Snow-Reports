@@ -43,7 +43,9 @@ window.CAMS_CONFIG = {
             "label": "5:30 am"
           }
         }
-      ]
+      ],
+      "name": "Kimberley",
+      "tz": "America/Edmonton"
     },
     "fernie": {
       "match": "fernie",
@@ -83,7 +85,9 @@ window.CAMS_CONFIG = {
           "name": "Bears Den",
           "still": "https://secure.skircr.com/cams/fecam7/image.jpg"
         }
-      ]
+      ],
+      "name": "Fernie",
+      "tz": "America/Edmonton"
     },
     "revelstoke": {
       "match": "revelstoke",
@@ -98,7 +102,9 @@ window.CAMS_CONFIG = {
             "label": "3:15 pm"
           }
         }
-      ]
+      ],
+      "name": "Revelstoke",
+      "tz": "America/Vancouver"
     },
     "kickinghorse": {
       "match": "kicking\\s*horse",
@@ -143,7 +149,9 @@ window.CAMS_CONFIG = {
           "name": "Catamount",
           "yt": "fOENzc3vkfc"
         }
-      ]
+      ],
+      "name": "Kicking Horse",
+      "tz": "America/Edmonton"
     },
     "whitewater": {
       "match": "whitewater",
@@ -178,7 +186,9 @@ window.CAMS_CONFIG = {
           "name": "Raven",
           "still": "https://webcams.skiwhitewater.com/webcams/raven/current.jpg"
         }
-      ]
+      ],
+      "name": "Whitewater",
+      "tz": "America/Vancouver"
     }
   },
   "dailyBase": "https://raw.githubusercontent.com/thehowtodad/Old-Bald-Skier-Snow-Reports/daily-photos/"

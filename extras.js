@@ -151,7 +151,8 @@
   const isoShort = iso => { const [, m, d] = iso.split('-'); return `${MONTHS[+m - 1]} ${+d}`; };
   const isoLong = iso => { const [y, m, d] = iso.split('-'); return `${MONTHS_LONG[+m - 1]} ${+d}, ${y}`; };
   const seasonLabel = y => `${y}\u2013${String(y + 1).slice(2)}`;
-  const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: site.timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const todayISO = tz => new Intl.DateTimeFormat('en-CA', { timeZone: tz || site.timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const resortTz = name => { const r = Object.values(cfg.resorts || {}).find(x => x.name === name); return r && r.tz; };
 
   // Nov 1 = slot 0 ... Apr 30 = slot 181. Slots follow the calendar (incl. Feb 29) so the same date lines up in every season.
   const SLOT = (() => {
@@ -197,7 +198,7 @@
 
   function buildChart(panel, name, history) {
     const days = history && history[name];
-    const today = todayISO();
+    const today = todayISO(resortTz(name));            // each resort's own midnight
     const td = today.split('-').map(Number);
     const currentYear = td[1] >= 11 ? td[0] : td[0] - 1;             // May-Oct counts as "just finished" season
     const years = new Set();
