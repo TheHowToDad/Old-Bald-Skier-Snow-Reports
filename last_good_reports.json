@@ -43,5 +43,16 @@
    "season_total": "249"
   },
   "time": "2026-12-26T10:31:03Z"
+ },
+ "Whitewater": {
+  "report": {
+   "overnight": "0",
+   "last_24_hours": "0",
+   "last_48_hours": "15",
+   "last_7_days": "66",
+   "base": "148",
+   "season_total": "301"
+  },
+  "time": "2026-12-27T03:22:59Z"
  }
 }
