@@ -46,13 +46,13 @@
  },
  "Whitewater": {
   "report": {
-   "overnight": "0",
-   "last_24_hours": "0",
+   "overnight": "9",
+   "last_24_hours": "14",
    "last_48_hours": "15",
-   "last_7_days": "66",
-   "base": "148",
-   "season_total": "301"
+   "last_7_days": "81",
+   "base": "151",
+   "season_total": "316"
   },
-  "time": "2026-12-27T03:22:59Z"
+  "time": "2026-12-27T12:51:05Z"
  }
 }
