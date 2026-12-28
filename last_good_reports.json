@@ -12,14 +12,14 @@
  },
  "Fernie": {
   "report": {
-   "overnight": "9",
-   "last_24_hours": "9",
-   "last_48_hours": "17",
-   "last_7_days": "140",
-   "base": "152",
+   "overnight": "0",
+   "last_24_hours": "0",
+   "last_48_hours": "9",
+   "last_7_days": "118",
+   "base": "148",
    "season_total": "330"
   },
-  "time": "2026-12-27T13:40:56Z"
+  "time": "2026-12-28T12:51:17Z"
  },
  "Revelstoke": {
   "report": {
@@ -28,10 +28,10 @@
    "24_hours": "12",
    "48_hours": "22",
    "7_days": "79",
-   "base_depth": "147",
+   "base_depth": "148",
    "season_total": "410"
   },
-  "time": "2026-12-28T11:51:05Z"
+  "time": "2026-12-28T12:51:17Z"
  },
  "Kicking Horse": {
   "report": {
@@ -46,13 +46,13 @@
  },
  "Whitewater": {
   "report": {
-   "overnight": "9",
-   "last_24_hours": "14",
-   "last_48_hours": "15",
-   "last_7_days": "81",
-   "base": "151",
-   "season_total": "316"
+   "overnight": "0",
+   "last_24_hours": "0",
+   "last_48_hours": "13",
+   "last_7_days": "59",
+   "base": "150",
+   "season_total": "315"
   },
-  "time": "2026-12-27T12:51:05Z"
+  "time": "2026-12-28T12:51:17Z"
  }
 }
