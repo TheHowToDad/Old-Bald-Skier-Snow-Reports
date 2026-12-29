@@ -1,0 +1,69 @@
+name: Camera snapshots
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cam-snapshots
+  cancel-in-progress: false
+
+jobs:
+  snap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore previous snapshots
+        run: |
+          mkdir -p out
+          if git ls-remote --exit-code --heads origin cam-snapshots >/dev/null 2>&1; then
+            git fetch --depth=1 origin cam-snapshots
+            git --work-tree=out checkout FETCH_HEAD -- .
+            git reset -q
+          fi
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -U yt-dlp
+
+      - name: Capture frames
+        env:
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+        run: |
+          if [ -n "$YT_COOKIES" ]; then printf '%s' "$YT_COOKIES" > cookies.txt; export YT_COOKIES_FILE=cookies.txt; fi
+          python scripts/capture.py out
+
+      - name: Daily photos (one per snow camera per day, taken just before the resort clears its snow board)
+        continue-on-error: true      # a problem here must never stop the snapshots from being published
+        run: |
+          REPO="https://github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 --branch daily-photos "$REPO" daily 2>/dev/null || mkdir -p daily
+          git clone -q --depth 1 --branch vosker-timelapse "$REPO" tl 2>/dev/null || mkdir -p tl
+          rm -rf daily/.git tl/.git
+          python scripts/daily_photos.py out daily tl
+          if [ -f daily_changed.flag ]; then
+            cd daily
+            git init -q -b daily-photos
+            git config user.name "cam-bot"
+            git config user.email "cam-bot@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Daily photos $(date -u +%FT%TZ)"
+            git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" daily-photos
+          fi
+
+      - name: Publish to cam-snapshots branch (single commit, no history build-up)
+        run: |
+          cd out
+          git init -q -b cam-snapshots
+          git config user.name "cam-bot"
+          git config user.email "cam-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Snapshots $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" cam-snapshots
