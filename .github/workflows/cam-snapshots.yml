@@ -41,12 +41,15 @@ jobs:
           python scripts/capture.py out
 
       - name: Daily photos (one per snow camera per day, taken just before the resort clears its snow board)
+        continue-on-error: true      # a problem here must never stop the snapshots from being published
         run: |
           REPO="https://github.com/${{ github.repository }}.git"
           git clone -q --depth 1 --branch daily-photos "$REPO" daily 2>/dev/null || mkdir -p daily
           git clone -q --depth 1 --branch vosker-timelapse "$REPO" tl 2>/dev/null || mkdir -p tl
           rm -rf daily/.git tl/.git
-          python scripts/daily_photos.py out daily tl
+          SCRIPT=scripts/daily_photos.py
+          [ -f "$SCRIPT" ] || SCRIPT=daily_photos.py      # also works if the file was uploaded to the main folder
+          python "$SCRIPT" out daily tl
           if [ -f daily_changed.flag ]; then
             cd daily
             git init -q -b daily-photos
