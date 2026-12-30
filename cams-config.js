@@ -18,17 +18,27 @@ window.CAMS_CONFIG = {
         {
           "id": "kim-base",
           "name": "Base Area",
-          "yt": "RD3_u1nw0Uw"
+          "yt": "RD3_u1nw0Uw",
+          "find": [
+            "base"
+          ]
         },
         {
           "id": "kim-caper",
           "name": "Caper & Vimy Ridge",
-          "yt": "Cd_JiApY9y8"
+          "yt": "Cd_JiApY9y8",
+          "find": [
+            "caper",
+            "vimy"
+          ]
         },
         {
           "id": "kim-quad",
           "name": "Quad Top",
-          "yt": "RBGs7fi1z6U"
+          "yt": "RBGs7fi1z6U",
+          "find": [
+            "quad"
+          ]
         },
         {
           "id": "kim-easter",
@@ -45,7 +55,8 @@ window.CAMS_CONFIG = {
         }
       ],
       "name": "Kimberley",
-      "tz": "America/Edmonton"
+      "tz": "America/Edmonton",
+      "camPage": "https://skikimberley.com/conditions/mountain-cam/"
     },
     "fernie": {
       "match": "fernie",
@@ -58,27 +69,42 @@ window.CAMS_CONFIG = {
             "at": "15:15",
             "tz": "America/Edmonton",
             "label": "3:15 pm"
-          }
+          },
+          "find": [
+            "griz"
+          ]
         },
         {
           "id": "fer-cedar",
           "name": "Cedar Bowl",
-          "yt": "kqgWOPB3E2k"
+          "yt": "kqgWOPB3E2k",
+          "find": [
+            "cedar"
+          ]
         },
         {
           "id": "fer-lizard",
           "name": "Lizard Cam",
-          "yt": "JFTcqJhhNJM"
+          "yt": "JFTcqJhhNJM",
+          "find": [
+            "lizard cam"
+          ]
         },
         {
           "id": "fer-white",
           "name": "White Pass Chair",
-          "yt": "rz6_8QU5iBA"
+          "yt": "rz6_8QU5iBA",
+          "find": [
+            "white pass"
+          ]
         },
         {
           "id": "fer-run",
           "name": "Lizard Run",
-          "yt": "0ADwbNaaQIA"
+          "yt": "0ADwbNaaQIA",
+          "find": [
+            "lizard run"
+          ]
         },
         {
           "id": "fer-bears",
@@ -87,7 +113,8 @@ window.CAMS_CONFIG = {
         }
       ],
       "name": "Fernie",
-      "tz": "America/Edmonton"
+      "tz": "America/Edmonton",
+      "camPage": "https://skifernie.com/conditions/mountain-cam/"
     },
     "revelstoke": {
       "match": "revelstoke",
@@ -112,46 +139,68 @@ window.CAMS_CONFIG = {
         {
           "id": "kh-eagle",
           "name": "Eagle's Eye",
-          "yt": "C7Bm_epjjt4"
+          "yt": "hCu7tkUG1Mc",
+          "find": [
+            "eagle"
+          ]
         },
         {
           "id": "kh-term",
           "name": "Terminator",
-          "yt": "2ZWI1DWqEX0"
+          "yt": "rK3dpzZGCpU",
+          "find": [
+            "terminator"
+          ]
         },
         {
           "id": "kh-stair",
           "name": "Stairway",
-          "yt": "A9UetwV_dRA"
+          "yt": "7XNHsiqUNr4",
+          "find": [
+            "stairway"
+          ]
         },
         {
           "id": "kh-crystal",
           "name": "Crystal Bowl",
-          "yt": "rRZv3VvZDRM"
+          "yt": "rRZv3VvZDRM",
+          "find": [
+            "crystal"
+          ]
         },
         {
           "id": "kh-plot",
           "name": "Snow Plot",
-          "yt": "ZNJwFLax4A4",
+          "yt": "UtZIsX3eLCo",
           "daily": {
-            "at": "15:15",
+            "at": "14:45",
             "tz": "America/Edmonton",
-            "label": "3:15 pm"
-          }
+            "label": "2:45 pm"
+          },
+          "find": [
+            "snow plot"
+          ]
         },
         {
           "id": "kh-base",
           "name": "Base Plaza",
-          "yt": "YcoNf8ZF9aY"
+          "yt": "YcoNf8ZF9aY",
+          "find": [
+            "base"
+          ]
         },
         {
           "id": "kh-cat",
           "name": "Catamount",
-          "yt": "fOENzc3vkfc"
+          "yt": "fOENzc3vkfc",
+          "find": [
+            "catamount"
+          ]
         }
       ],
       "name": "Kicking Horse",
-      "tz": "America/Edmonton"
+      "tz": "America/Edmonton",
+      "camPage": "https://kickinghorseresort.com/conditions/mountain-cam/"
     },
     "whitewater": {
       "match": "whitewater",

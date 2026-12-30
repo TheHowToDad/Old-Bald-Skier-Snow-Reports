@@ -43,6 +43,26 @@
     });
   }
 
+  // The resorts' streams get a new YouTube video ID whenever they restart. A job on GitHub reads the resorts' own
+  // camera pages every 10 minutes and publishes the current IDs; use them in place of the ones typed in the config.
+  async function loadIds() {
+    try {
+      const r = await fetch(`${cfg.snapshotBase}cam-ids.json?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
+      if (!r.ok) return;
+      const ids = (await r.json()).ids || {};
+      Object.values(cfg.resorts).forEach(resort => resort.cams.forEach(c => {
+        const id = ids[c.id];
+        if (!c.yt || !id || id === c.yt || !/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+        c.yt = id;
+        const card = document.querySelector(`.cam-card[data-id="${c.id}"]`);
+        if (!card) return;
+        card.dataset.yt = id;
+        const img = card.querySelector('img');
+        if (img && !img.dataset.v) img.src = `https://i.ytimg.com/vi/${id}/mqdefault_live.jpg`;   // until a snapshot arrives
+      }));
+    } catch (e) { /* no ID file yet: the IDs in the config are used */ }
+  }
+
   async function refresh() {
     try {
       const r = await fetch(`${cfg.snapshotBase}status.json?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
@@ -199,6 +219,7 @@
   async function init() {
     cfg = window.CAMS_CONFIG;
     if (!cfg) { console.error('cams.js: cams-config.js did not load'); document.querySelectorAll('[data-cams]').forEach(h => h.innerHTML = '<div class="cam-error">Camera list failed to load (cams-config.js not found).</div>'); return; }
+    await Promise.race([loadIds(), new Promise(done => setTimeout(done, 2500))]);
     const dialog = buildDialog(), byId = {};
     for (const [key, resort] of Object.entries(cfg.resorts)) {
       const host = findHost(key, resort);
@@ -220,6 +241,7 @@
     });
     refresh();
     setInterval(refresh, 5 * 60 * 1000);
+    setInterval(loadIds, 5 * 60 * 1000);
     setInterval(() => document.querySelectorAll('.cam-still img').forEach(i => {
       i.src = i.src.replace(/([?&])t=\d+/, '$1t=' + Math.floor(Date.now() / 600000));
     }), 10 * 60 * 1000);
