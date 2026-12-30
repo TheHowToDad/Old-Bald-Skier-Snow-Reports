@@ -33,6 +33,10 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q -U yt-dlp
 
+      - name: Find the current video IDs (the resorts change them whenever a stream restarts)
+        continue-on-error: true
+        run: python scripts/update_cam_ids.py out
+
       - name: Capture frames
         env:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
