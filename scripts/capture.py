@@ -16,6 +16,16 @@ os.makedirs(OUT, exist_ok=True)
 _txt = open("cams-config.js").read()
 cfg = json.loads(_txt[_txt.index("{"):_txt.rindex("}") + 1])
 
+# use the video IDs found by scripts/update_cam_ids.py (falls back to the ones in cams-config.js)
+try:
+    _ids = json.load(open(os.path.join(OUT, "cam-ids.json"))).get("ids", {})
+except Exception:
+    _ids = {}
+for _resort in cfg["resorts"].values():
+    for _cam in _resort["cams"]:
+        if "yt" in _cam and _cam["id"] in _ids:
+            _cam["yt"] = _ids[_cam["id"]]
+
 status_path = os.path.join(OUT, "status.json")
 try:
     status = json.load(open(status_path))
