@@ -12,14 +12,14 @@
  },
  "Fernie": {
   "report": {
-   "overnight": "9",
-   "last_24_hours": "13",
-   "last_48_hours": "13",
-   "last_7_days": "54",
-   "base": "147",
-   "season_total": "343"
+   "overnight": "3",
+   "last_24_hours": "3",
+   "last_48_hours": "16",
+   "last_7_days": "33",
+   "base": "148",
+   "season_total": "346"
   },
-  "time": "2026-12-31T13:56:03Z"
+  "time": "2027-01-01T13:31:03Z"
  },
  "Revelstoke": {
   "report": {
