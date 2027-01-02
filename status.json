@@ -1,0 +1,65 @@
+{
+ "cams": {
+  "kim-base": {
+   "updated": "2027-01-02T18:50:59.329798+00:00",
+   "source": "thumb"
+  },
+  "kim-caper": {
+   "updated": "2027-01-02T18:51:00.479203+00:00",
+   "source": "thumb"
+  },
+  "kim-quad": {
+   "updated": "2027-01-02T18:51:01.897695+00:00",
+   "source": "thumb"
+  },
+  "fer-griz": {
+   "updated": "2027-01-02T18:51:03.230573+00:00",
+   "source": "thumb"
+  },
+  "fer-cedar": {
+   "updated": "2027-01-02T18:51:04.285602+00:00",
+   "source": "thumb"
+  },
+  "fer-lizard": {
+   "updated": "2027-01-02T18:51:05.539828+00:00",
+   "source": "thumb"
+  },
+  "fer-white": {
+   "updated": "2027-01-02T18:51:06.600332+00:00",
+   "source": "thumb"
+  },
+  "fer-run": {
+   "updated": "2027-01-02T18:51:08.018987+00:00",
+   "source": "thumb"
+  },
+  "kh-eagle": {
+   "updated": "2027-01-02T18:51:09.382586+00:00",
+   "source": "thumb"
+  },
+  "kh-term": {
+   "updated": "2027-01-02T18:51:10.519205+00:00",
+   "source": "thumb"
+  },
+  "kh-stair": {
+   "updated": "2027-01-02T18:51:11.879337+00:00",
+   "source": "thumb"
+  },
+  "kh-crystal": {
+   "updated": "2027-01-02T18:51:13.107614+00:00",
+   "source": "thumb"
+  },
+  "kh-plot": {
+   "updated": "2027-01-02T18:51:14.351693+00:00",
+   "source": "thumb"
+  },
+  "kh-base": {
+   "updated": "2027-01-02T18:51:15.581268+00:00",
+   "source": "thumb"
+  },
+  "kh-cat": {
+   "updated": "2027-01-02T18:51:16.787028+00:00",
+   "source": "thumb"
+  }
+ },
+ "generated": "2027-01-02T18:51:16.787053+00:00"
+}
